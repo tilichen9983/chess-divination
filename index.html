@@ -2,16 +2,16 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F9F6F0">
 <title>棋遇解憂室｜中國象棋卜卦</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-/* --------------------------------------------------------------------------
-   🎨 文青風視覺設定
-   -------------------------------------------------------------------------- */
 :root {
     --bg-main: #F9F6F0;       
     --card-bg: #FFFFFF;       
@@ -30,170 +30,30 @@
 * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
+input, select, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+
 body {
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: 'Noto Sans TC', "微軟正黑體", sans-serif;
     background-color: var(--bg-main);
     color: var(--text-dark);
     margin: 0;
-    padding: 12px 10px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(20px + env(safe-area-inset-bottom, 0px)) 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     min-height: 100vh;
 }
 
-body::before {
-    content: '';
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background-image: radial-gradient(var(--accent-gold-light) 0.6px, transparent 0.6px);
-    background-size: 20px 20px;
-    opacity: 0.2;
-    z-index: -1;
-    pointer-events: none;
-}
 
-.app-header {
-    width: 100%;
-    max-width: 800px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 14px;
-    position: relative;
-    gap: 10px;
-}
-.header-stamp {
-    background: #B8544B;
-    color: #FFF;
-    font-family: 'Noto Serif TC', serif;
-    font-size: 11px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    letter-spacing: 1px;
-    box-shadow: 0 1px 3px rgba(184, 84, 75, 0.3);
-}
-.app-header h1 {
-    font-family: 'Noto Serif TC', serif;
-    font-size: 22px;
-    font-weight: 900;
-    color: var(--text-dark);
-    margin: 0;
-    letter-spacing: 2px;
-}
-
-.main-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 800px;
-}
-
-@media (min-width: 850px) {
-    .main-container {
-        flex-direction: row;
-        align-items: flex-start;
-        max-width: 1020px;
-    }
-    .board-column { flex: 1; position: sticky; top: 16px; }
-    .control-column { width: 440px; flex-shrink: 0; }
-}
-
-.ui-card {
-    background: var(--card-bg);
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 8px 24px rgba(67, 85, 65, 0.06);
-    border: 1px solid rgba(255,255,255,0.8);
-    position: relative;
-    overflow: hidden;
-}
-
-.board-column {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-}
-
-.intro-banner {
-    background: linear-gradient(135deg, #FDFBF7, #F2EFE8);
-    border-left: 4px solid var(--accent-gold);
-    padding: 12px 14px;
-    border-radius: 12px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--text-muted);
-    margin-bottom: 14px;
-    text-align: left;
-}
-.intro-tags {
-    display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;
-}
-.intro-tag {
-    background: #FFF; border: 1px solid #E3DCD0; color: #8C7355;
-    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px;
-}
-.intro-banner .quote {
-    font-family: 'Noto Serif TC', serif;
-    font-weight: 700;
-    color: var(--primary-dark);
-    display: block;
-    margin-bottom: 6px;
-    font-size: 14px;
-}
-
-.board-card-inner {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    min-height: 290px;
-}
-
-.stage-sidebar {
-    position: relative;
-    width: 76px;
-    margin-right: 14px;
-    flex-shrink: 0;
-}
-.stage-label {
-    position: absolute;
-    left: 0;
-    width: 100%;
-    transform: translateY(-50%);
-    font-size: 12px;
-    border-radius: 8px;
-    padding: 5px 4px;
-    color: #3E3A35;
-    font-weight: 700;
-    text-align: center;
-    box-shadow: 0 2px 6px rgba(62, 58, 53, 0.08);
-    border: 1px solid rgba(140, 115, 85, 0.2);
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-}
-.stage-label .sub { font-size: 10px; font-weight: 500; color: #5A534A; }
-
-.board-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: center;
-    flex: 1;
-}
-.board-row {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-}
-
-.five-mode.board-grid { gap: 18px; padding: 10px 0; }
-.five-mode .board-row { gap: 22px; }
-.five-mode .cell { width: 68px; height: 68px; }
+.cell { width: 68px; height: 68px; }
 .five-mode .chess-piece { width: 62px; height: 62px; font-size: 25px; }
 
 .cell {
@@ -265,20 +125,7 @@ body::before {
     100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
 
-/* ==================== 擲筊區 ==================== */
-.bobei-card {
-    display: none;
-    text-align: center;
-    animation: fadeInSlide 0.45s ease-out;
-}
-@keyframes fadeInSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-.bobei-card h3 {
-    font-family: 'Noto Serif TC', serif;
-    color: var(--text-dark);
-    margin: 0 0 12px 0;
-    font-size: 18px;
-    letter-spacing: 2px;
-}
+
 .bobei-lights {
     display: flex;
     justify-content: center;
@@ -374,151 +221,6 @@ body::before {
     cursor: not-allowed;
 }
 
-/* ==================== 右側/下方 控制區 ==================== */
-.control-column {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-}
-
-.panel-top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-}
-.panel-top-bar h2 {
-    font-family: 'Noto Serif TC', serif;
-    margin: 0;
-    font-size: 18px;
-    color: var(--text-dark);
-    letter-spacing: 1px;
-}
-
-.mode-tabs {
-    display: flex;
-    gap: 8px;
-    background: #EFEAE0;
-    padding: 5px;
-    border-radius: 14px;
-    margin-bottom: 12px;
-    border: 1px solid #DFD7C8;
-}
-.mode-tab {
-    flex: 1;
-    padding: 9px 4px;
-    border: none;
-    background: transparent;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    color: #6E665C;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.25;
-}
-.mode-tab .tab-sub {
-    font-family: 'Noto Sans TC', sans-serif;
-    font-size: 10px;
-    font-weight: 400;
-    margin-top: 3px;
-    opacity: 0.85;
-}
-.mode-tab.active {
-    background: #FFFDF9;
-    color: #8C4A32;
-    box-shadow: 0 2px 6px rgba(62, 58, 53, 0.12);
-}
-
-/* 卜卦類別下拉選單與問題輸入框 */
-.input-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-.select-category {
-    padding: 10px 8px;
-    border-radius: 8px;
-    border: 1.5px solid #D5CBB8;
-    background: #FFFDF9;
-    font-size: 13px;
-    color: #5C4938;
-    font-weight: 700;
-    outline: none;
-    width: 118px;
-    flex-shrink: 0;
-    cursor: pointer;
-}
-.select-category:focus { border-color: var(--accent-gold); }
-.question-input {
-    flex: 1;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--border-soft);
-    background: #F9F7F3;
-    font-size: 13px;
-    color: var(--text-dark);
-    outline: none;
-}
-.question-input:focus { border-color: var(--accent-gold); background: #FFF; }
-
-.action-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-bottom: 12px;
-}
-.btn-grid {
-    color: #FFF;
-    padding: 8px 4px;
-    border: none;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    white-space: nowrap;
-}
-.btn-grid:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.btn-restart { background: #CD5C5C; } 
-.btn-save    { background: #5D6D7E; } 
-.btn-load    { background: #829460; } 
-.btn-capture { background: #C49A51; }
-
-/* 50字解卦結果顯示框 */
-#completeMsg {
-    text-align: left;
-    color: #3E3A35;
-    margin-bottom: 14px;
-    line-height: 1.75;
-    font-size: 13.5px;
-    background: #F4F8F4;
-    border-radius: 12px;
-    padding: 0;
-    display: none;
-}
-#completeMsg:not(:empty) {
-    padding: 14px 16px;
-    border: 1.5px solid #C2DBC6;
-    display: block;
-    animation: fadeInSlide 0.35s ease;
-}
-
-.oracle-main-box {
-    background: #FFFFFF;
-    border-left: 4px solid var(--accent-gold);
-    padding: 10px 12px;
-    border-radius: 8px;
-    margin: 8px 0;
-    font-weight: 500;
-    color: #2C2A29;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-}
 
 .status-box {
     background: #F9F7F3;
@@ -550,41 +252,6 @@ body::before {
     justify-content: center;
 }
 
-/* 散落區：標題獨立在上方，絕不覆蓋下方棋子 */
-.scatter-wrapper {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px dashed var(--border-soft);
-    padding-top: 10px;
-}
-.scatter-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    padding: 0 2px;
-}
-.scatter-header h3 {
-    margin: 0;
-    font-family: 'Noto Serif TC', serif;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--text-dark);
-}
-.btn-small {
-    background: var(--accent-gold);
-    border: none;
-    color: #FFF;
-    padding: 5px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 2px 4px rgba(184, 150, 85, 0.25);
-    transition: background 0.2s;
-}
-.btn-small:hover:not(:disabled) { background: #A38242; }
-.btn-small:disabled { background: #D0C9BC; color: #8C857B; cursor: not-allowed; box-shadow: none; }
 
 .scatter-area {
     position: relative;
@@ -628,18 +295,30 @@ body::before {
 }
 .scatter-piece.drawn { opacity: 0; pointer-events: none; transform: scale(0) !important; }
 
-/* 索取完整報告 Modal */
-.modal-overlay {
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(44, 42, 41, 0.7); backdrop-filter: blur(4px);
-    z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px;
+
+.app-toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(44, 42, 41, 0.92);
+    color: #FFF;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 13.5px;
+    font-weight: 500;
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    max-width: 90%;
+    text-align: center;
 }
-.modal-overlay.active { display: flex; }
-.modal-card { background: var(--card-bg); width: 100%; max-width: 400px; border-radius: 20px; padding: 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.2); position: relative; text-align: left; }
-.modal-card h3 { font-family: 'Noto Serif TC', serif; color: var(--primary-dark); margin: 0 0 12px 0; font-size: 20px; }
-.modal-close { position: absolute; top: 16px; right: 16px; background: #F0EBE1; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center; font-size: 16px; }
-.modal-input { width: 100%; padding: 12px; border: 1px solid var(--border-soft); border-radius: 10px; margin-bottom: 12px; font-size: 14px; background: #F9F7F3; }
-.modal-input:focus { outline: none; border-color: var(--accent-gold); background: #FFF; }
+.app-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
 
 .loading-spinner {
     display: none;
@@ -651,43 +330,335 @@ body::before {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-@media (max-width: 849px) {
-    body { padding: 6px 6px 24px 6px; }
-    .scatter-area { height: 185px; }
+
+/* App layout. Each screen owns the available WebView height. */
+[hidden] { display: none !important; }
+html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+    height: 100vh;
+    height: 100dvh;
+    display: grid;
+    align-items: stretch;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: #f7f4eb;
+    color: #282e25;
 }
+button, input, select { font: inherit; }
+button { touch-action: manipulation; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid #a36635;
+    outline-offset: 2px;
+}
+.app-header {
+    min-height: clamp(44px, 8dvh, 60px);
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    align-items: center;
+    text-align: center;
+    border-bottom: 1px solid #e4dccd;
+    background: #fcfaf5;
+}
+.app-header h1 { grid-column: 2; grid-row: 1; font: 700 1.15rem 'Noto Serif TC', serif; margin: 0; outline: none; }
+.back-button, .modal-close {
+    color: #334632;
+    background: #ede9df;
+    border: 0;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    margin-left: 6px;
+    display: grid;
+    place-items: center;
+    font: 1.7rem/1 system-ui, sans-serif;
+    cursor: pointer;
+}
+.app-main { min-height: 0; container-type: size; }
+.screen {
+    height: 100%;
+    width: min(100%, 650px);
+    margin-inline: auto;
+    padding: clamp(8px, 2cqh, 20px) clamp(12px, 4vw, 26px);
+    display: grid;
+    gap: clamp(6px, 1.5cqh, 14px);
+    min-height: 0;
+}
+.btn-primary, .btn-secondary {
+    border: 1px solid transparent;
+    border-radius: 12px;
+    min-width: 0;
+    min-height: clamp(36px, 8cqh, 52px);
+    padding: 5px 8px;
+    font-size: .9375rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    box-shadow: none;
+}
+.btn-primary { background: #374e38; }
+.btn-secondary { color: #374e38; background: #fffdf7; border-color: #d9d9c9; cursor: pointer; }
+.btn-secondary:disabled { opacity: .5; cursor: default; }
+.home-screen { grid-template-rows: minmax(0, 1fr) auto auto; }
+.home-mark {
+    margin: auto;
+    display: grid;
+    place-items: center;
+    width: clamp(64px, 35cqh, 205px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #e9ddc5;
+    border: 5px double #9d784d;
+    color: #8a342b;
+    font: 900 clamp(34px, 19cqh, 110px)/1 'Noto Serif TC', serif;
+    box-shadow: inset 0 0 0 8px #f1e8d6;
+}
+.home-menu, .manage-options { display: grid; gap: clamp(6px, 2cqh, 14px); }
+.mode-choice {
+    display: grid;
+    gap: 4px;
+    padding: clamp(8px, 3cqh, 22px) 16px;
+    border: 1px solid #c6cebb;
+    background: #e4eadc;
+    color: #263d28;
+    border-radius: 15px;
+    text-align: left;
+    cursor: pointer;
+}
+.mode-choice:nth-child(2) { color: #624030; border-color: #ddcbb5; background: #efe2cd; }
+.mode-choice strong { font: 700 1.2rem 'Noto Serif TC', serif; }
+.mode-choice span { font-size: .8125rem; }
+.setup-form { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+.setup-fields { align-self: center; display: grid; gap: clamp(5px, 1.5cqh, 14px); }
+.setup-fields label { color: #374e38; font-weight: 700; }
+.setup-fields small { color: #605a51; }
+.field, .modal-input {
+    min-width: 0;
+    min-height: clamp(34px, 8cqh, 50px);
+    width: 100%;
+    background: #fffdf7;
+    color: #282e25;
+    border: 1px solid #d5ccbb;
+    border-radius: 10px;
+    padding: 5px 10px;
+    font-size: 1rem;
+    margin: 0;
+}
+.screen-actions, .result-pagination { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.draw-screen { grid-template-rows: auto minmax(0, 1fr) auto; }
+.status-box { margin: 0; padding: 5px 10px; background: #fffdf8; }
+.status-text .desc { color: #59584f; }
+.drawn-preview { width: 46px; height: 46px; font-size: .75rem; color: #5b5144; }
+.scatter-area { height: 100%; container-type: size; background: radial-gradient(ellipse, #efe3cc, #d8c5a5); }
+.scatter-piece {
+    --diameter: min(10cqw, 19cqh, 56px);
+    width: var(--diameter);
+    height: var(--diameter);
+    margin: calc(var(--diameter) / -2) 0 0 calc(var(--diameter) / -2);
+    padding: 0;
+}
+.board-screen { width: min(100%, 820px); grid-template-rows: minmax(0, 1fr) auto auto; }
+.ui-card { border-radius: 16px; border: 1px solid #e4dccd; background: #fffdf8; }
+.board-screen .ui-card { padding: 5px; min-height: 0; container-type: size; display: grid; }
+.board-card-inner { width: 100%; min-height: 0; display: grid; place-items: center; }
+.board-grid {
+    --coin: min(10.2cqh, 10.4cqw, 46px);
+    display: grid;
+    grid-auto-flow: column;
+    grid-template: repeat(8, var(--coin)) / repeat(2, minmax(0, 1fr));
+    row-gap: min(1cqh, 5px);
+    column-gap: min(3cqw, 18px);
+    width: min(100%, 580px);
+}
+.board-grid.five-mode {
+    --coin: min(23cqh, 22cqw, 95px);
+    grid-template: repeat(3, var(--coin)) / minmax(0, 1fr);
+    gap: min(3cqh, 12px);
+    padding: 0;
+}
+.board-row { position: relative; display: flex; justify-content: center; gap: min(1.1cqw, 8px); }
+.board-grid:not(.five-mode) .board-row { padding-right: min(12cqw, 70px); }
+.five-mode .board-row { gap: min(4cqw, 20px); }
+.stage-label {
+    position: absolute;
+    right: 0;
+    align-self: center;
+    display: grid;
+    border-radius: 5px;
+    padding: 2px;
+    width: min(12cqw, 70px);
+    text-align: center;
+    font-size: clamp(8px, 2.6cqw, 12px);
+    font-weight: 700;
+    line-height: 1.15;
+}
+.stage-label .sub { font-weight: 400; }
+.board-grid .cell { width: var(--coin); height: var(--coin); }
+.board-grid .chess-piece { width: 94%; height: 94%; font-size: calc(var(--coin) * .50); }
+.board-grid .cell-number { font-size: calc(var(--coin) * .44); }
+.toss-screen { grid-template-rows: minmax(0, 1fr) auto; }
+.bobei-card { display: grid; grid-template-rows: auto auto minmax(25px, 1fr) auto auto auto; align-items: center; gap: clamp(3px, 1.4cqh, 12px); padding: clamp(7px, 2cqh, 18px); }
+.bobei-card h3, .bobei-card .bobei-prompt, .bobei-lights, .bobei-visual, .bobei-result-badge, .bobei-result-desc { margin: 0; }
+.bobei-prompt { padding: 5px; border-radius: 8px; background: #f3ede1; font-size: .8rem; }
+.bobei-lights { gap: 5px; }
+.bobei-light { padding: 3px 8px; color: #625a4e; }
+.bobei-visual { height: 100%; min-height: 0; }
+.bobei-svg { height: min(90%, 190px); width: min(32%, 140px); padding: 4px; }
+.bobei-result-badge { font-size: 1rem; }
+.bobei-result-desc { color: #55534a; font-size: .8rem; }
+.result-screen { grid-template-rows: minmax(0, 1fr) auto auto; }
+#completeMsg {
+    align-content: center;
+    padding: clamp(8px, 5cqh, 32px) clamp(12px, 4vw, 30px);
+    background: #fffdf7;
+    border: 1px solid #dedbcc;
+    border-radius: 17px;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+    font-size: clamp(.80rem, 3.1cqh, 1.075rem);
+}
+#completeMsg::before { content: attr(data-category); display: block; color: #6d5435; font-size: .8rem; }
+#completeMsg h2 { font: 900 clamp(1rem, 5cqh, 1.7rem) 'Noto Serif TC', serif; color: #374e38; margin: 4px 0 8px; }
+#completeMsg p { margin: 6px 0 0; }
+.result-pagination { grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; }
+.result-pagination span { min-width: 57px; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.manage-options { align-self: center; }
+.restart-button { color: #962f28; }
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #f7f4eb;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    height: 100%;
+    height: 100dvh;
+    container-type: size;
+}
+.modal-overlay.active { display: grid; grid-template-rows: minmax(0, 1fr); }
+.modal-card {
+    width: min(100%, 650px);
+    height: 100%;
+    min-height: 0;
+    margin: auto;
+    padding: clamp(12px, 4cqh, 32px) clamp(12px, 5vw, 28px);
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: clamp(5px, 1.3cqh, 14px);
+}
+.modal-card h3 { color: #374e38; font: 700 1.15rem 'Noto Serif TC', serif; margin: 0; padding-right: 42px; outline: none; }
+.modal-card p { margin: 0 !important; }
+.modal-close { position: absolute; top: 4px; right: 5px; z-index: 1; font-size: 1rem; }
+#captureModal .modal-card { align-content: stretch; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+#capturedPreviewImg { height: 100%; min-height: 0; max-height: none !important; margin: 0 !important; }
+.print-board {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: -1;
+    pointer-events: none;
+    width: min(100%, 580px);
+    padding: 10px;
+    background: #f7f4eb;
+    text-align: center;
+}
+.print-board h2 { font-size: 18px; margin: 0 0 10px; }
+.print-board .ui-card { padding: 8px; margin-bottom: 6px; }
+.print-board .board-grid { --coin: min(9vw, 42px); }
+.print-board .board-grid.five-mode { --coin: min(19vw, 64px); }
+.print-board .bobei-card { grid-template-rows: auto auto 98px auto auto; }
+.print-board .bobei-svg { height: 86px; }
+.print-board .chess-piece { animation: none; }
+.app-toast { bottom: max(12px, env(safe-area-inset-bottom)); }
+@media (orientation: landscape) and (max-height: 520px) {
+    .home-screen { grid-template-columns: 1fr 2fr; }
+    .home-mark { grid-row: span 3; }
+    .home-menu { align-self: end; }
+    .home-screen > .btn-secondary { grid-column: 2; }
+    .board-grid:not(.five-mode) { --coin: min(20cqh, 5cqw, 36px); grid-template: repeat(4, var(--coin)) / repeat(4, minmax(0, 1fr)); }
+    .board-grid:not(.five-mode) .board-row { padding-right: min(8cqw, 50px); }
+    .stage-label { width: min(8cqw, 50px); }
+    .toss-screen { grid-template-columns: 1fr 125px; grid-template-rows: minmax(0, 1fr); align-items: center; }
+    .toss-screen .bobei-card { height: 100%; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto minmax(22px, 1fr) auto; }
+    .toss-screen .bobei-prompt, .toss-screen .bobei-lights { grid-column: 1/-1; }
+    .toss-screen .bobei-visual { grid-row: 3/5; grid-column: 1; }
+    .toss-screen .bobei-result-badge, .toss-screen .bobei-result-desc { grid-column: 2; }
+    .toss-screen .bobei-card > button { grid-column: 1/-1; }
+}
+@media (max-height: 360px) {
+    .modal-card h3 { font-size: 1rem; }
+    .modal-card p { line-height: 1.25 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
 </style>
 </head>
 <body>
 
+
 <header class="app-header">
-    <span class="header-stamp">方寸問心</span>
-    <h1>棋遇解憂室</h1>
+    <button id="backButton" class="back-button" type="button" onclick="goBack()" aria-label="返回" hidden>‹</button>
+    <h1 id="screenTitle" tabindex="-1">棋遇解憂室</h1>
 </header>
+<main class="app-main">
+    <section class="screen home-screen" id="homeScreen" data-screen="home" aria-labelledby="screenTitle">
+        <div class="home-mark" aria-hidden="true">棋</div>
+        <div class="home-menu">
+            <button class="mode-choice" type="button" onclick="startMode('five')">
+                <strong>象棋占卜</strong><span>五子排盤・擲筊請示</span>
+            </button>
+            <button class="mode-choice" type="button" onclick="startMode('full')">
+                <strong>命運解碼室</strong><span>三十二子命盤・人生階段</span>
+            </button>
+        </div>
+        <button class="btn-secondary" type="button" onclick="openLoadModal()">載入命盤</button>
+    </section>
+    <section class="screen setup-screen" id="setupScreen" data-screen="setup" aria-labelledby="screenTitle" hidden>
+        <form class="screen-body setup-form" onsubmit="event.preventDefault(); startDrawing()">
+            <div class="setup-fields">
+                <label for="queryCategory">想問哪方面的事？</label>
+                <select id="queryCategory" class="field" onchange="onCategoryChange()">
+                    <option value="感情">💖 感情</option>
+                    <option value="工作">💼 工作</option>
+                    <option value="財運">💰 財運</option>
+                    <option value="學業">🎓 學業</option>
+                    <option value="人際">🤝 人際</option>
+                    <option value="決策">🛤️ 決策</option>
+                    <option value="健康狀態">🌿 健康狀態</option>
 
-<div class="main-container">
-    <!-- 左側命盤區 -->
-    <div class="board-column">
-        <div class="ui-card" id="captureTarget">
-            <div class="intro-banner" id="introBanner">
-                <div class="intro-tags">
-                    <span class="intro-tag">#單點解惑</span>
-                    <span class="intro-tag">#當下抉擇</span>
-                    <span class="intro-tag">#免八字翻棋</span>
-                </div>
-                <span class="quote">「人生如棋，局局新。如果你正猶豫該前進還是轉彎，讓棋子的黑紅對白，為你照亮迷霧中的下一步。」</span>
-                這不是嚴肅的算命，而是透過象棋的方寸之地，把糾結的心事攤開，看清接下來該怎麼走。請默念問題，挑選五顆棋子依序排入 1～5 格。
+                </select>
+                <label for="userQuestion">問題補充 <small>（選填）</small></label>
+                <input type="text" id="userQuestion" class="field" placeholder="例如：我該接下這份新工作嗎？" enterkeyhint="go">
             </div>
-
+            <button class="btn-primary" id="questionSubmit" type="submit">開始選棋</button>
+        </form>
+    </section>
+    <section class="screen draw-screen" id="drawScreen" data-screen="draw" aria-labelledby="screenTitle" hidden>
+        <div class="status-box" aria-live="polite">
+            <div class="status-text">
+                <span class="step" id="stepIndicator"></span>
+                <div><span class="remain" id="poolCount"></span> <span class="desc" id="poolDesc"></span></div>
+            </div>
+            <div class="drawn-preview" id="drawnPreview"></div>
+        </div>
+        <div class="scatter-area" id="scatterPool" aria-label="棋池"></div>
+        <div class="screen-actions">
+            <button class="btn-secondary" id="shuffleBtn" type="button" onclick="shufflePool()"></button>
+            <button class="btn-primary" type="button" onclick="showScreen('board')">查看命盤</button>
+        </div>
+    </section>
+    <section class="screen board-screen" id="boardScreen" data-screen="board" aria-labelledby="screenTitle" hidden>
+        <div class="ui-card" id="captureTarget">
             <div class="board-card-inner">
-                <div class="stage-sidebar" id="stageSidebar" style="display:none;"></div>
                 <div class="board-grid five-mode" id="boardGrid"></div>
             </div>
         </div>
-
-        <!-- 擲筊區 -->
+        <button class="btn-primary" id="btnAnalyze" type="button" onclick="advanceFromBoard()"></button>
+        <button class="btn-secondary" type="button" onclick="showScreen('manage')">命盤操作</button>
+    </section>
+    <section class="screen toss-screen" id="tossScreen" data-screen="toss" aria-labelledby="screenTitle" hidden>
         <div class="ui-card bobei-card" id="bobeiCard">
-            <h3>🙏 擲筊請示指導靈</h3>
-            <div style="font-size: 13px; color: #5C5245; background: #F5F0E6; border-radius: 8px; padding: 8px; margin-bottom: 12px;">
+            <div class="bobei-prompt">
                 請問指導靈：「此卦象是否是您最想給我的解答？」
             </div>
             <div class="bobei-lights">
@@ -699,91 +670,41 @@ body::before {
                 <svg class="bobei-svg" viewBox="0 0 100 140" id="cupLeft"></svg>
                 <svg class="bobei-svg" viewBox="0 0 100 140" id="cupRight"></svg>
             </div>
-            <div class="bobei-result-badge" id="bobeiBadge" style="color:var(--text-muted);">請誠心默念問題後點擊擲筊</div>
+            <div class="bobei-result-badge" id="bobeiBadge" role="status" style="color:var(--text-muted);">請誠心默念問題後點擊擲筊</div>
             <div class="bobei-result-desc" id="bobeiDesc">連續擲出三個聖筊，即代表確認此卦為最佳解答。</div>
             <button class="btn-primary" id="bobeiBtn" onclick="throwBobei()">🌙 誠心擲筊請示</button>
         </div>
-    </div>
 
-    <!-- 右側控制區 -->
-    <div class="control-column">
-        <div class="ui-card">
-            <div class="panel-top-bar">
-                <h2>📜 棋遇解憂室</h2>
-                <span style="font-size:12px; color:var(--text-muted);">靜心默念所求之事</span>
-            </div>
-
-            <div class="mode-tabs">
-                <button class="mode-tab active" id="tabFive" onclick="switchMode('five')">
-                    ✨ 象棋占卜<span class="tab-sub">五子單點解惑・擲筊請示</span>
-                </button>
-                <button class="mode-tab" id="tabFull" onclick="switchMode('full')">
-                    🔮 命運解碼室<span class="tab-sub">三十二子全盤・人生階段</span>
-                </button>
-            </div>
-
-            <!-- 卜卦類別下拉選單與問題輸入框 (選變類別時若已解卦會自動即時更新解卦方向) -->
-            <div class="input-row">
-                <select id="queryCategory" class="select-category" onchange="onCategoryChange()">
-                    <option value="感情">💖 感情</option>
-                    <option value="工作">💼 工作</option>
-                    <option value="財運">💰 財運</option>
-                    <option value="學業">🎓 學業</option>
-                    <option value="人際">🤝 人際</option>
-                    <option value="決策">🛤️ 決策</option>
-                    <option value="健康狀態">🌿 健康狀態</option>
-                </select>
-                <input type="text" id="userQuestion" class="question-input" placeholder="✍️ 請選擇左側類別，可補充問題細節">
-            </div>
-
-            <div class="action-grid">
-                <button class="btn-grid btn-restart" onclick="resetGame()">🔄 重新排盤</button>
-                <button class="btn-grid btn-save" onclick="saveResult()">💾 儲存命盤</button>
-                <button class="btn-grid btn-load" onclick="loadResult()">📂 載入命盤</button>
-                <button class="btn-grid btn-capture" onclick="captureBoard()">📸 截圖命盤</button>
-            </div>
-
-            <!-- ★ 解卦觸發按鈕 -->
-            <button class="btn-primary" id="btnAnalyze" onclick="getShortSummary()" style="display:none; margin-bottom: 12px; background: var(--accent-gold);">
-                <span class="loading-spinner" id="summarySpinner"></span>
-                <span id="btnAnalyzeText">📜 指導靈已確認，點此進行解卦</span>
-            </button>
-
-            <!-- ★ 50字分類解卦結果顯示區 -->
-            <div id="completeMsg"></div>
-
-            <!-- ★ 索取完整解卦 -->
-            <button class="btn-primary" id="btnRequestFull" onclick="openRequestForm()" style="display:none; margin-bottom: 14px; background: var(--primary-dark);">
-                📸 提交卦象圖 (索取大師完整解卦)
-            </button>
-
-            <div class="status-box">
-                <div class="status-text">
-                    <span class="step" id="stepIndicator">請點選下方棋子</span>
-                    <div><span class="remain" id="poolCount">5</span> <span class="desc" id="poolDesc">本局尚需挑選 (牌池剩32顆)</span></div>
-                </div>
-                <div class="drawn-preview" id="drawnPreview">
-                    <span style="font-size:11px; color:#AAA;">待翻</span>
-                </div>
-            </div>
-
-            <!-- 卜卦散落區：標題獨立於畫布上方，絕不遮擋棋子 -->
-            <div class="scatter-wrapper">
-                <div class="scatter-header">
-                    <h3>✨ 卜卦區（請憑直覺點選）</h3>
-                    <button class="btn-small" id="shuffleBtn" onclick="shufflePool()">✋ 洗牌 (剩 3 次)</button>
-                </div>
-                <div class="scatter-area" id="scatterPool"></div>
-            </div>
+        <button class="btn-secondary" type="button" onclick="showScreen('board')">查看命盤</button>
+    </section>
+    <section class="screen result-screen" id="resultScreen" data-screen="result" aria-labelledby="screenTitle" hidden>
+        <article id="completeMsg" aria-live="polite"></article>
+        <nav class="result-pagination" aria-label="解卦分頁">
+            <button class="btn-secondary" id="resultPrev" type="button" onclick="showResultPage(resultPage - 1)">上一頁</button>
+            <span id="resultPageCount"></span>
+            <button class="btn-secondary" id="resultNext" type="button" onclick="showResultPage(resultPage + 1)">下一頁</button>
+        </nav>
+        <div class="screen-actions">
+            <button class="btn-secondary" type="button" onclick="showScreen('board')">查看命盤</button>
+            <button class="btn-primary" type="button" onclick="openRequestForm()">索取完整解卦</button>
         </div>
-    </div>
-</div>
+    </section>
+    <section class="screen manage-screen" id="manageScreen" data-screen="manage" aria-labelledby="screenTitle" hidden>
+        <div class="manage-options">
+            <button class="btn-secondary" type="button" onclick="openSaveModal()">儲存命盤</button>
+            <button class="btn-secondary" type="button" onclick="openLoadModal()">載入命盤</button>
+            <button class="btn-secondary" type="button" onclick="captureBoard()">截圖命盤</button>
+            <button class="btn-secondary" type="button" onclick="showScreen('setup')">修改問題</button>
+            <button class="btn-secondary restart-button" type="button" onclick="restartGame()">重新排盤</button>
+        </div>
+    </section>
+</main>
 
-<!-- 索取完整解卦填寫資料 Modal -->
-<div class="modal-overlay" id="requestModal">
+<!-- 1. 索取完整解卦填寫資料 Modal -->
+<div class="modal-overlay" id="requestModal" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle">
     <div class="modal-card">
-        <button class="modal-close" onclick="closeRequestForm()">✕</button>
-        <h3>索取大師深度解卦</h3>
+        <button class="modal-close" type="button" aria-label="關閉" onclick="closeModal('requestModal')">✕</button>
+        <h3 id="requestModalTitle" tabindex="-1">索取大師深度解卦</h3>
         <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px; line-height: 1.5;">
             50 字精要神諭為初步方向指引。若需針對您的現況進行完整生剋與流年深度解析，請留下您的聯繫方式，系統將自動擷取命盤圖傳送給大師（alongchen0106@gmail.com）。
         </p>
@@ -796,9 +717,51 @@ body::before {
     </div>
 </div>
 
+<!-- 2. Android App 專用「儲存命盤」Modal (取代 WebView 禁用之 prompt) -->
+<div class="modal-overlay" id="saveModal" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="modal-card">
+        <button class="modal-close" type="button" aria-label="關閉" onclick="closeModal('saveModal')">✕</button>
+        <h3 id="saveModalTitle" tabindex="-1">💾 儲存當前卦象</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">請為此次卦象或命盤輸入紀錄名稱：</p>
+        <input type="text" id="saveRecordName" class="modal-input" placeholder="例如：2026感情占卜">
+        <button class="btn-primary" onclick="confirmSaveResult()" style="background: var(--primary-dark);">✅ 確認儲存</button>
+    </div>
+</div>
+
+<!-- 3. Android App 專用「載入命盤」Modal (取代 WebView 禁用之 prompt) -->
+<div class="modal-overlay" id="loadModal" role="dialog" aria-modal="true" aria-labelledby="loadModalTitle">
+    <div class="modal-card">
+        <button class="modal-close" type="button" aria-label="關閉" onclick="closeModal('loadModal')">✕</button>
+        <h3 id="loadModalTitle" tabindex="-1">📂 載入已存卦象</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">請選擇要載入的歷史紀錄：</p>
+        <select id="loadRecordSelect" class="modal-input"></select>
+        <div style="display:flex; gap:8px;">
+            <button class="btn-primary" onclick="confirmLoadResult()" style="background: var(--primary-dark); flex:2;">📂 載入選取紀錄</button>
+            <button class="btn-primary" onclick="deleteSelectedResult()" style="background: #CD5C5C; flex:1;">🗑️ 刪除</button>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Android App 專用「截圖預覽與分享」Modal -->
+<div class="modal-overlay" id="captureModal" role="dialog" aria-modal="true" aria-labelledby="captureModalTitle">
+    <div class="modal-card" style="text-align:center;">
+        <button class="modal-close" type="button" aria-label="關閉" onclick="closeModal('captureModal')">✕</button>
+        <h3 id="captureModalTitle" tabindex="-1">📸 命盤截圖已完成</h3>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+            在 Android App 中可點擊下方按鈕分享儲存，或直接<strong>長按下方圖片</strong>儲存至手機相簿：
+        </p>
+        <img id="capturedPreviewImg" src="" alt="命盤截圖" style="width:100%; max-height:50vh; object-fit:contain; border-radius:10px; border:1px solid var(--border-soft); margin-bottom:12px;">
+        <button class="btn-primary" onclick="shareOrDownloadCapture()" style="background: var(--accent-gold);">📤 分享或儲存圖片</button>
+    </div>
+</div>
+
+<!-- App Toast 通知 -->
+<div class="app-toast" id="appToast" role="status"></div>
+
+
 <script>
 // =========================================================================
-// 🔑 若已部署 Google Apps Script 寄信後端，請將 /exec 網址填於下方雙引號內
+// 🔑 Google Apps Script 寄信與雲端後端網址 (已保留您設定之正式網址)
 // =========================================================================
 const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzxO4t0_FXbGhKdejB-sjEdaeQz8wDSfIYnCtVzkGS0LGhVWK2QOVmQnCIFVdIaRwO05Q/exec"; 
 
@@ -837,7 +800,6 @@ const stageRanges = [
     {key:'71-80', title:'71-80歲', range:[29,32], color:'#D8E0E5', align:31}
 ];
 
-// ===================== 依據《象棋-字義篇》與《格局篇》建立之七大類別精準解卦庫 =====================
 const categoryGuidanceDB = {
     '感情': {
         '將帥': '主導意識較強，易期待對方照自己的標準走；放下掌控與面子、多傾聽包容，關係方能回溫。',
@@ -914,80 +876,164 @@ let shengCount = 0;
 let isVerified = false;
 let hasAnalyzed = false;
 let boardImageB64 = "";
+let toastTimer = null;
+
+function showToast(msg) {
+    const t = document.getElementById('appToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function closeModal(id) {
+    if (!activeModal || activeModal.id !== id) return;
+    activeModal.classList.remove('active');
+    activeModal = null;
+    document.querySelector('.app-main').inert = false;
+    document.querySelector('.app-header').inert = false;
+    modalTrigger?.focus({ preventScroll: true });
+}
+
+const screenTitles = {
+    home: '棋遇解憂室',
+    setup: '',
+    draw: '選棋排盤',
+    board: '查看命盤',
+    toss: '擲筊請示',
+    result: '解卦結果',
+    manage: '命盤操作'
+};
+let activeScreen = 'home';
+let activeModal;
+let modalTrigger;
+let roundNumber = 0;
+const screenHistory = [];
+
+function showScreen(screen, remember = true) {
+    if (activeScreen !== screen && remember) {
+        const previous = screenHistory.lastIndexOf(screen);
+        if (previous >= 0) screenHistory.splice(previous);
+        else screenHistory.push(activeScreen);
+    }
+    activeScreen = screen;
+    document.querySelectorAll('[data-screen]').forEach(section => {
+        section.hidden = section.dataset.screen !== screen;
+    });
+    const title = document.getElementById('screenTitle');
+    title.textContent = screen === 'setup'
+        ? (currentMode === 'five' ? '象棋占卜' : '命運解碼室')
+        : screenTitles[screen];
+    document.getElementById('backButton').hidden = screen === 'home';
+    if (screen === 'setup') {
+        const editing = screenHistory.at(-1) === 'manage';
+        document.getElementById('questionSubmit').textContent = editing ? '完成修改' : '開始選棋';
+    }
+    if (screen === 'board') {
+        const button = document.getElementById('btnAnalyze');
+        button.textContent = currentIndex === 0 ? '開始選棋'
+            : currentIndex < maxPieces ? '繼續選棋'
+            : currentMode === 'five' && !isVerified ? '繼續擲筊'
+            : '查看解卦';
+    }
+    if (screen === 'result') showResultPage(resultPage);
+    title.focus({ preventScroll: true });
+}
+
+function goBack() {
+    if (activeModal) {
+        closeModal(activeModal.id);
+        return;
+    }
+    showScreen(screenHistory.pop() || 'home', false);
+}
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && (activeModal || activeScreen !== 'home')) goBack();
+});
+
+function openModal(id) {
+    if (activeModal?.id === id) return;
+    modalTrigger = document.activeElement;
+    activeModal = document.getElementById(id);
+    activeModal.classList.add('active');
+    document.querySelector('.app-main').inert = true;
+    document.querySelector('.app-header').inert = true;
+    activeModal.querySelector('h3').focus({ preventScroll: true });
+}
 
 function initBoard() {
     const grid = document.getElementById('boardGrid');
-    grid.innerHTML = '';
+    grid.replaceChildren();
+    grid.classList.toggle('five-mode', currentMode === 'five');
     const layout = currentMode === 'five' ? fiveLayout : fullLayout;
-    
-    layout.forEach(row => {
-        const rDiv = document.createElement('div');
-        rDiv.className = 'board-row';
-        row.nums.forEach(num => {
+    layout.forEach(({ nums }) => {
+        const row = document.createElement('div');
+        row.className = 'board-row';
+        const stage = currentMode === 'full' && stageRanges.find(item => nums.includes(item.align));
+        if (stage) {
+            const label = document.createElement('span');
+            label.className = 'stage-label';
+            label.style.background = stage.color;
+            label.textContent = stage.title;
+            if (stage.sub) {
+                const subtitle = document.createElement('span');
+                subtitle.className = 'sub';
+                subtitle.textContent = stage.sub;
+                label.appendChild(subtitle);
+            }
+            row.appendChild(label);
+        }
+        nums.forEach(num => {
             const cell = document.createElement('div');
             cell.className = 'cell covered';
             cell.id = `cell-${num}`;
             if (num === 1) cell.classList.add('start-cell');
-            
-            const numSpan = document.createElement('span');
-            numSpan.className = 'cell-number';
-            numSpan.textContent = num;
-            cell.appendChild(numSpan);
-            
-            rDiv.appendChild(cell);
+            const number = document.createElement('span');
+            number.className = 'cell-number';
+            number.textContent = num;
+            cell.appendChild(number);
+            row.appendChild(cell);
         });
-        grid.appendChild(rDiv);
-    });
-    
-    renderSidebar();
-}
-
-function renderSidebar() {
-    const sidebar = document.getElementById('stageSidebar');
-    if (currentMode === 'five') {
-        sidebar.style.display = 'none';
-        return;
-    }
-    sidebar.style.display = 'block';
-    sidebar.innerHTML = '';
-    
-    stageRanges.forEach(s => {
-        const div = document.createElement('div');
-        div.className = 'stage-label';
-        div.style.background = s.color;
-        div.innerHTML = s.sub ? `${s.title}<span class="sub">${s.sub}</span>` : s.title;
-        sidebar.appendChild(div);
-        
-        const target = document.getElementById(`cell-${s.align}`);
-        if(target) {
-            setTimeout(() => {
-                const sRect = sidebar.getBoundingClientRect();
-                const tRect = target.getBoundingClientRect();
-                div.style.top = `${(tRect.top - sRect.top) + tRect.height/2}px`;
-            }, 50);
-        }
+        grid.appendChild(row);
     });
 }
 
 function switchMode(mode) {
-    if (mode === currentMode) return;
     currentMode = mode;
     maxPieces = mode === 'five' ? 5 : 32;
-    
-    document.getElementById('tabFive').classList.toggle('active', mode === 'five');
-    document.getElementById('tabFull').classList.toggle('active', mode === 'full');
-    
-    const intro = document.getElementById('introBanner');
-    const grid = document.getElementById('boardGrid');
-    
-    if (mode === 'five') {
-        intro.style.display = 'block';
-        grid.classList.add('five-mode');
-    } else {
-        intro.style.display = 'none';
-        grid.classList.remove('five-mode');
-    }
     resetGame();
+}
+
+function startMode(mode) {
+    if (mode !== currentMode) switchMode(mode);
+    if (currentIndex === 0) showScreen('setup');
+    else if (currentIndex < maxPieces) showScreen('draw');
+    else if (hasAnalyzed) showScreen('result');
+    else showScreen('board');
+}
+
+function startDrawing() {
+    document.getElementById('userQuestion').blur();
+    if (screenHistory.at(-1) === 'manage') {
+        if (hasAnalyzed) renderLocalOracle();
+        goBack();
+    } else if (currentIndex < maxPieces) showScreen('draw');
+    else advanceFromBoard();
+}
+
+function advanceFromBoard() {
+    if (currentIndex === 0) showScreen('setup');
+    else if (currentIndex < maxPieces) showScreen('draw');
+    else if (currentMode === 'five' && !isVerified) showScreen('toss');
+    else if (hasAnalyzed) showScreen('result');
+    else getShortSummary();
+}
+
+function restartGame() {
+    resetGame();
+    screenHistory.splice(0, screenHistory.length, 'home');
+    showScreen('setup', false);
 }
 
 function renderPool() {
@@ -1008,7 +1054,9 @@ function renderPool() {
     
     remaining.forEach((p, i) => {
         if(!p) return;
-        const el = document.createElement('div');
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.setAttribute('aria-label', `翻開第 ${i + 1} 號棋子`);
         el.className = 'scatter-piece';
         el.id = `piece-${i}`;
         const pos = shuffledPos[i];
@@ -1048,8 +1096,12 @@ function updateStatusUI() {
         ? `請點選放置第 ${currentIndex+1} 顆` 
         : `✅ 排盤已全部完成`;
         
+    const shuffle = document.getElementById('shuffleBtn');
+    shuffle.disabled = currentIndex > 0 || shuffleLeft === 0;
+    if (currentIndex === 0) {
+        shuffle.textContent = shuffleLeft ? `洗牌（剩 ${shuffleLeft} 次）` : '洗牌次數已用完';
+    }
     if(currentIndex > 0) {
-        document.getElementById('shuffleBtn').disabled = true;
         document.getElementById('shuffleBtn').textContent = '🔒 排盤中不可洗牌';
     }
 }
@@ -1060,6 +1112,7 @@ function pickPiece(idx, el) {
     if (!p) return;
     remaining[idx] = null;
     el.classList.add('drawn');
+    el.disabled = true;
     
     const pos = currentIndex + 1;
     placed[pos] = p;
@@ -1080,22 +1133,17 @@ function pickPiece(idx, el) {
     const nextCell = document.getElementById(`cell-${currentIndex+1}`);
     if (nextCell) {
         nextCell.classList.add('active-target');
-        if(window.innerWidth <= 850) nextCell.scrollIntoView({behavior:'smooth', block:'center'});
     }
     
     updateStatusUI();
     
+
     if (currentIndex >= maxPieces) {
         if (currentMode === 'five') {
-            document.getElementById('bobeiCard').style.display = 'block';
-            setTimeout(() => document.getElementById('bobeiCard').scrollIntoView({behavior:'smooth', block:'center'}), 200);
             initBobei();
+            showScreen('toss');
         } else {
-            const btnAnalyze = document.getElementById('btnAnalyze');
-            document.getElementById('btnAnalyzeText').textContent = '📜 命盤排列完成，點此進行解卦';
-            btnAnalyze.disabled = false;
-            btnAnalyze.style.display = 'flex';
-            setTimeout(() => btnAnalyze.scrollIntoView({behavior:'smooth', block:'center'}), 200);
+            showScreen('board');
         }
     }
 }
@@ -1112,6 +1160,8 @@ function getCupSvgContent(type, isRight) {
 function initBobei() {
     shengCount = 0;
     isVerified = false;
+    document.getElementById('cupLeft').classList.remove('tossing');
+    document.getElementById('cupRight').classList.remove('tossing');
     document.getElementById('cupLeft').innerHTML = getCupSvgContent('yang', false);
     document.getElementById('cupRight').innerHTML = getCupSvgContent('yin', true);
     document.getElementById('bobeiBadge').textContent = '請誠心默念問題後點擊擲筊';
@@ -1137,7 +1187,10 @@ function updateBobeiLights() {
 }
 
 function throwBobei() {
-    if (isVerified) return;
+    if (isVerified) {
+        getShortSummary();
+        return;
+    }
     const btn = document.getElementById('bobeiBtn');
     const cL = document.getElementById('cupLeft');
     const cR = document.getElementById('cupRight');
@@ -1145,7 +1198,9 @@ function throwBobei() {
     btn.disabled = true;
     cL.classList.add('tossing'); cR.classList.add('tossing');
     
+    const round = roundNumber;
     setTimeout(() => {
+        if (round !== roundNumber) return;
         cL.classList.remove('tossing'); cR.classList.remove('tossing');
         const r1 = Math.random() < 0.5 ? 'yang' : 'yin';
         const r2 = Math.random() < 0.5 ? 'yang' : 'yin';
@@ -1164,14 +1219,9 @@ function throwBobei() {
                 isVerified = true;
                 badge.textContent = '🌟 已獲三聖筊認證！';
                 badge.style.color = 'var(--accent-gold)';
-                desc.textContent = '指導靈已確認此卦象！請先確認右方「卜卦類別」，再點擊解卦按鈕。';
-                btn.textContent = '✨ 認證成功';
-                
-                const analyzeBtn = document.getElementById('btnAnalyze');
-                document.getElementById('btnAnalyzeText').textContent = '📜 指導靈已確認，點此進行解卦';
-                analyzeBtn.disabled = false;
-                analyzeBtn.style.display = 'flex';
-                setTimeout(() => analyzeBtn.scrollIntoView({behavior:'smooth', block:'center'}), 250);
+                desc.textContent = '指導靈已確認此卦象，可以查看解卦。';
+                btn.textContent = '查看解卦';
+                btn.disabled = false;
                 return;
             } else {
                 badge.textContent = `✨ 聖筊 (允筊) ｜ 連續 ${shengCount} 次`;
@@ -1196,7 +1246,6 @@ function throwBobei() {
     }, 550);
 }
 
-// ===================== ★ 智慧檢測五子格局 (依據《象棋-格局篇》) =====================
 function detectFivePatterns(piecesObj) {
     const arr = [1,2,3,4,5].map(i => piecesObj[i]).filter(Boolean);
     if (arr.length < 5) return [];
@@ -1206,12 +1255,10 @@ function detectFivePatterns(piecesObj) {
     const blackCount = arr.length - redCount;
     const c1 = piecesObj[1];
 
-    // 1. 全紅 / 全黑 (悔恨格)
     if (redCount === 5 || blackCount === 5) {
         patterns.push({name:'全紅/全黑格', hint:'陰陽未調，預期與結果易有落差，宜放下執念、重新調整步調。'});
     }
 
-    // 2. 好朋友格 (中間與旁邊有同組異色，馬傌斜對，包炮隔山)
     let hasFriend = false;
     [2,3,4,5].forEach(pos => {
         const p = piecesObj[pos];
@@ -1227,7 +1274,6 @@ function detectFivePatterns(piecesObj) {
         patterns.push({name:'好朋友格', hint:'貴人相助、彼此互利，所問之事方向正確且有成局機會！'});
     }
 
-    // 3. 明君格 (將見兵、帥見卒)
     const names = arr.map(p => p.name);
     if ((names.includes('將') && names.includes('兵')) || (names.includes('帥') && names.includes('卒'))) {
         patterns.push({name:'明君格', hint:'上下同心、互為貴人，能穩定心性並掌握主導權。'});
@@ -1235,14 +1281,12 @@ function detectFivePatterns(piecesObj) {
         patterns.push({name:'暴動格', hint:'見將帥而無兵卒護駕，慎防突發變數與情緒衝動，重大決定宜三思。'});
     }
 
-    // 4. 三人同心格 (三支兵或三支卒)
     const bingCount = arr.filter(p => p.name === '兵').length;
     const zuCount = arr.filter(p => p.name === '卒').length;
     if (bingCount >= 3 || zuCount >= 3) {
         patterns.push({name:'三人同心格', hint:'眾志成城、資源俱足，適合團隊合作並積極推進。'});
     }
 
-    // 5. 事業格 (車馬包齊聚) / 富貴格 (將士象齊聚)
     const groups = new Set(arr.map(p => p.group));
     if (groups.has('車俥') && groups.has('馬傌') && groups.has('包炮')) {
         patterns.push({name:'車馬包事業格', hint:'行動、人脈與轉機齊聚，衝刺事業動能極強！'});
@@ -1251,7 +1295,6 @@ function detectFivePatterns(piecesObj) {
         patterns.push({name:'將士象富貴格', hint:'天格護佑、格局端正，易得長輩提拔與貴人扶持。'});
     }
 
-    // 6. 十字天助格 (123同色 或 145同色) / 雨傘格 (234同色) / 勝利格 (235同色)
     if ((piecesObj[1].color === piecesObj[2].color && piecesObj[1].color === piecesObj[3].color) ||
         (piecesObj[1].color === piecesObj[4].color && piecesObj[1].color === piecesObj[5].color)) {
         patterns.push({name:'十字天助格', hint:'天助大於人助，誠心祈願或參拜有緣神佛，易逢凶化吉。'});
@@ -1261,7 +1304,6 @@ function detectFivePatterns(piecesObj) {
         patterns.push({name:'勝利格', hint:'外圍同心拱護，想做的事較容易達成共識與成局。'});
     }
 
-    // 7. 消耗格 (兩支同色同字)
     const counts = {};
     arr.forEach(p => { counts[p.name] = (counts[p.name] || 0) + 1; });
     const consumed = Object.keys(counts).filter(k => counts[k] === 2);
@@ -1272,99 +1314,73 @@ function detectFivePatterns(piecesObj) {
     return patterns;
 }
 
-// 當使用者切換下拉選單類別時，若已經解過卦，即時重新產出該類別的解析
+let resultPage = 0;
+let resultPages = [];
+
 function onCategoryChange() {
-    if (hasAnalyzed && currentIndex >= maxPieces) {
-        renderLocalOracle();
-    }
+    if (hasAnalyzed) renderLocalOracle();
 }
 
-// 點擊「進行解卦」按鈕
 function getShortSummary() {
-    const btn = document.getElementById('btnAnalyze');
-    const spin = document.getElementById('summarySpinner');
-    const btnText = document.getElementById('btnAnalyzeText');
-
-    btn.disabled = true;
-    spin.style.display = 'inline-block';
-    btnText.textContent = '正在推演卦象神諭...';
-
-    setTimeout(() => {
-        spin.style.display = 'none';
-        btn.style.display = 'none';
-        hasAnalyzed = true;
-        renderLocalOracle();
-        document.getElementById('btnRequestFull').style.display = 'flex';
-    }, 380);
+    if (currentIndex < maxPieces || (currentMode === 'five' && !isVerified)) return;
+    hasAnalyzed = true;
+    renderLocalOracle();
+    showScreen('result');
 }
 
-// 核心解卦渲染：針對所選【卜卦類別】與【象棋字義/格局】產生精準神諭
 function renderLocalOracle() {
     const category = document.getElementById('queryCategory').value;
-    const qDetail = document.getElementById('userQuestion').value.trim();
-    const msgBox = document.getElementById('completeMsg');
-    const c1 = placed[1];
-    if (!c1) return;
-
-    const c1ColorText = c1.color === 'red' ? '紅' : '黑';
-    const catGuide = (categoryGuidanceDB[category] && categoryGuidanceDB[category][c1.group]) 
-        ? categoryGuidanceDB[category][c1.group] 
-        : '請順應中心主星特質，穩健踏實推進。';
-
-    let html = '';
-
-    if (currentMode === 'five') {
-        let redCount = 0; let blackCount = 0;
-        for (let i = 1; i <= 5; i++) {
-            if (placed[i]) { if (placed[i].color === 'red') redCount++; else blackCount++; }
-        }
-
-        let yinYangHint = '';
-        if (redCount === 5 || blackCount === 5) yinYangHint = '純陽／純陰之象，留意預期落差，宜守柔致和。';
-        else if (redCount >= 3) yinYangHint = `陽盛（${redCount}紅${blackCount}黑），外顯動能充足、順勢推進易見成效。`;
-        else yinYangHint = `陰盛（${redCount}紅${blackCount}黑），宜沉潛內修、穩住陣腳，忌躁進強求。`;
-
-        const patterns = detectFivePatterns(placed);
-        const topPattern = patterns.length > 0 ? patterns[0] : {name:'四方平衡格', hint:'依循中心主星穩步前行，事在人為。'};
-
-        // 組合成精煉 50 字神諭
-        const conciseOracle = `主星【${c1ColorText}${c1.name}】坐鎮、逢「${topPattern.name}」：${catGuide}`;
-
-        const confirmBadge = isVerified ? '<span style="color:#B8863B; font-size:12px;">（🌟 三聖筊認證）</span>' : '';
-
-        html += `<div style="font-size:15px; font-weight:900; color:var(--primary-dark); border-bottom:1px solid #C2DBC6; padding-bottom:6px; margin-bottom:8px;">
-                    📜 【${category}】象棋占卜神諭 ${confirmBadge}
-                 </div>`;
-        if (qDetail) {
-            html += `<div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">所問之事：${qDetail}</div>`;
-        }
-        html += `<div class="oracle-main-box">✨ <strong>核心指引：</strong>${conciseOracle}</div>`;
-        html += `<div style="font-size:12.5px; color:#4A4642; margin-top:8px; line-height:1.6;">
-                    • <strong>陰陽局勢</strong>：${yinYangHint}<br>
-                    • <strong>特殊格局</strong>：${patterns.length > 0 ? patterns.map(p => `【${p.name}】${p.hint}`).join(' ') : '無特殊沖剋，以中心主星為核心依歸。'}
-                 </div>`;
+    const question = document.getElementById('userQuestion').value.trim();
+    const center = placed[1];
+    const chess = `${center.color === 'red' ? '紅' : '黑'}${center.name}`;
+    const guide = categoryGuidanceDB[category]?.[center.group] || '請順應中心主星特質，穩健踏實推進。';
+    const pieces = Object.values(placed);
+    const red = pieces.filter(piece => piece.color === 'red').length;
+    const black = pieces.length - red;
+    const patterns = detectFivePatterns(placed);
+    const five = currentMode === 'five';
+    const primary = patterns[0]?.name || '四方平衡格';
+    const balance = red === 5 || black === 5
+        ? '純陽／純陰之象，留意預期落差，宜守柔致和。'
+        : red >= 3 ? '陽盛，外顯動能充足、順勢推進易見成效。'
+        : '陰盛，宜沉潛內修、穩住陣腳，忌躁進強求。';
+    resultPages = [
+        [five ? '核心指引' : '本命總格', five ? `主星【${chess}】・${primary}` : `主星【${chess}】`, guide],
+        ['陰陽局勢', `紅棋 ${red} 顆・黑棋 ${black} 顆`, five ? balance : '可搭配命盤中的人生階段查看。']
+    ];
+    if (patterns.length) {
+        patterns.forEach(({ name, hint }) => resultPages.push([five ? '特殊格局' : '總格結構', name, hint]));
     } else {
-        // 32子命運解碼室
-        let redCount = 0; let blackCount = 0;
-        for (let i = 1; i <= 32; i++) {
-            if (placed[i]) { if (placed[i].color === 'red') redCount++; else blackCount++; }
-        }
-        const totalGroup = {1: placed[1], 2: placed[2], 3: placed[3], 4: placed[4], 5: placed[5]};
-        const patterns = detectFivePatterns(totalGroup);
-
-        html += `<div style="font-size:15px; font-weight:900; color:var(--primary-dark); border-bottom:1px solid #C2DBC6; padding-bottom:6px; margin-bottom:8px;">
-                    🔮 【${category}】命運解碼總格指引
-                 </div>`;
-        html += `<div class="oracle-main-box">✨ <strong>本命總格【${c1ColorText}${c1.name}】：</strong>${catGuide}</div>`;
-        html += `<div style="font-size:12.5px; color:#4A4642; margin-top:8px; line-height:1.6;">
-                    • <strong>全盤陰陽</strong>：紅棋 ${redCount} 顆、黑棋 ${blackCount} 顆。<br>
-                    • <strong>總格結構</strong>：${patterns.length > 0 ? patterns.map(p => `【${p.name}】${p.hint}`).join(' ') : '總格氣勢平穩，可結合各十年大運宮位深入參照。'}
-                 </div>`;
+        resultPages.push([five ? '特殊格局' : '總格結構', '', five
+            ? '無特殊沖剋，以中心主星為核心依歸。'
+            : '總格氣勢平穩，可結合各十年大運宮位深入參照。']);
     }
+    if (five && question) {
+        const characters = Array.from(question);
+        for (let i = 0; i < characters.length; i += 72) {
+            resultPages.push(['所問之事', '', characters.slice(i, i + 72).join('')]);
+        }
+    }
+    document.getElementById('completeMsg').dataset.category = five ? `${category}・三聖筊認證` : category;
+    showResultPage(0);
+}
 
-    msgBox.innerHTML = html;
-    msgBox.style.display = 'block';
-    setTimeout(() => msgBox.scrollIntoView({behavior:'smooth', block:'center'}), 150);
+function showResultPage(index) {
+    if (!resultPages[index]) return;
+    resultPage = index;
+    const [heading, subject, detail] = resultPages[index];
+    const panel = document.getElementById('completeMsg');
+    const title = document.createElement('h2');
+    const lead = document.createElement('strong');
+    const copy = document.createElement('p');
+    title.textContent = heading;
+    lead.textContent = subject;
+    lead.hidden = !subject;
+    copy.textContent = detail;
+    panel.replaceChildren(title, lead, copy);
+    document.getElementById('resultPageCount').textContent = `${index + 1} / ${resultPages.length}`;
+    document.getElementById('resultPrev').disabled = index === 0;
+    document.getElementById('resultNext').disabled = index === resultPages.length - 1;
 }
 
 function buildBoardString() {
@@ -1377,17 +1393,9 @@ function buildBoardString() {
     return lines.join(' ');
 }
 
-async function openRequestForm() {
-    const modal = document.getElementById('requestModal');
-    modal.classList.add('active');
-    const target = currentMode === 'five' ? document.querySelector('.board-column') : document.getElementById('captureTarget');
-    try {
-        const canvas = await html2canvas(target, { backgroundColor: '#F9F6F0', scale: 2 });
-        boardImageB64 = canvas.toDataURL('image/jpeg', 0.85);
-    } catch (e) { console.error("截圖失敗", e); }
+function openRequestForm() {
+    openModal('requestModal');
 }
-
-function closeRequestForm() { document.getElementById('requestModal').classList.remove('active'); }
 
 async function submitFullRequest() {
     const name = document.getElementById('reqName').value.trim();
@@ -1396,30 +1404,21 @@ async function submitFullRequest() {
     const qDetail = document.getElementById('userQuestion').value.trim();
     const finalQuestion = qDetail ? `[${category}] ${qDetail}` : `[${category}]`;
 
-    if (!name || !email) return alert("請填寫您的稱呼與電子信箱！");
+    if (!name || !email) {
+        showToast("⚠️ 請填寫您的稱呼與電子信箱！");
+        return;
+    }
     
     const btn = document.getElementById('submitRequestBtn');
     const spin = document.getElementById('submitSpinner');
     const btnText = document.getElementById('submitBtnText');
-
-    // 若尚未設定 GAS 網址，自動為使用者下載卦象圖並提示聯絡信箱
-    if (!GAS_WEBHOOK_URL) {
-        if (boardImageB64) {
-            const link = document.createElement('a');
-            link.download = `棋遇解憂室_${name}_${category}卦象圖.jpg`;
-            link.href = boardImageB64;
-            link.click();
-        }
-        alert(`📸 已為您自動下載卦象圖！\n\n請將剛剛下載的卦象圖片連同您的問題寄至大師信箱：\nalongchen0106@gmail.com\n\n（開發者若欲啟用網頁自動背景寄信，請於程式碼第 497 行填入 GAS_WEBHOOK_URL）`);
-        closeRequestForm();
-        return;
-    }
     
     btn.disabled = true;
     spin.style.display = 'inline-block';
     btnText.textContent = "傳送中...";
     
     try {
+        const image = await makeBoardImage(0.85);
         const res = await fetch(GAS_WEBHOOK_URL, {
             method: 'POST',
             mode: 'cors',
@@ -1432,19 +1431,19 @@ async function submitFullRequest() {
                 question: finalQuestion,
                 modeName: currentMode === 'five' ? '象棋占卜(五子)' : '命運解碼室(32子)',
                 boardSummary: buildBoardString(),
-                imageBase64: boardImageB64
+                imageBase64: image
             })
         });
         const data = await res.json();
         
         if (data.status === 'success') {
-            alert("✅ 卦象圖與資料已成功提交！大師完整解析將發送至您的信箱。");
-            closeRequestForm();
+            showToast("✅ 卦象圖與資料已成功提交給大師！");
+            closeModal('requestModal');
         } else {
-            alert("發送失敗：" + (data.message || '未知錯誤'));
+            showToast("⚠️ 發送失敗：" + (data.message || '未知錯誤'));
         }
     } catch (e) {
-        alert("網路連線異常，請確認 GAS 部署權限是否設為「所有人」。");
+        showToast("⚠️ 網路連線異常，請確認網路狀態。");
     }
     
     btn.disabled = false;
@@ -1453,45 +1452,104 @@ async function submitFullRequest() {
 }
 
 function resetGame() {
+    roundNumber++;
     remaining = [...pieceSet].sort(() => Math.random() - 0.5);
-    currentIndex = 0; placed = {}; shuffleLeft = 3; boardImageB64 = "";
+    currentIndex = 0;
+    placed = {};
+    shuffleLeft = 3;
+    boardImageB64 = '';
     hasAnalyzed = false;
-    
-    initBoard(); renderPool(); updateStatusUI();
-    
-    document.getElementById('shuffleBtn').disabled = false;
-    document.getElementById('shuffleBtn').textContent = '✋ 洗牌 (剩 3 次)';
-    document.getElementById('drawnPreview').innerHTML = '<span style="font-size:11px; color:#AAA;">待翻</span>';
-    document.getElementById('bobeiCard').style.display = 'none';
-    
-    const btnAnalyze = document.getElementById('btnAnalyze');
-    btnAnalyze.style.display = 'none';
-    btnAnalyze.disabled = false;
-    document.getElementById('summarySpinner').style.display = 'none';
-    document.getElementById('btnAnalyzeText').textContent = '📜 指導靈已確認，點此進行解卦';
-
-    document.getElementById('btnRequestFull').style.display = 'none';
-    document.getElementById('completeMsg').innerHTML = '';
-    document.getElementById('completeMsg').style.display = 'none';
-    
-    const first = document.getElementById('cell-1');
-    if(first) first.classList.add('active-target');
+    resultPages = [];
+    resultPage = 0;
+    initBoard();
+    initBobei();
+    renderPool();
+    updateStatusUI();
+    document.getElementById('drawnPreview').textContent = '待翻';
+    document.getElementById('cell-1').classList.add('active-target');
 }
 
-function captureBoard() {
-    const target = currentMode === 'five' ? document.querySelector('.board-column') : document.getElementById('captureTarget');
-    html2canvas(target, { backgroundColor: '#F9F6F0', scale: 2 }).then(canvas => {
-        const link = document.createElement('a');
-        link.download = `棋遇解憂室_${new Date().getTime()}.jpg`;
-        link.href = canvas.toDataURL('image/jpeg', 0.9);
-        link.click();
-    });
+async function makeBoardImage(quality) {
+    const target = document.createElement('div');
+    target.className = 'print-board';
+    const board = document.getElementById('captureTarget').cloneNode(true);
+    const title = document.createElement('h2');
+    title.textContent = currentMode === 'five' ? '象棋占卜命盤' : '三十二子命盤';
+    target.append(title, board);
+    if (currentMode === 'five' && currentIndex === maxPieces) {
+        const cups = document.getElementById('bobeiCard').cloneNode(true);
+        cups.querySelector('button').remove();
+        target.appendChild(cups);
+    }
+    target.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    target.setAttribute('aria-hidden', 'true');
+    document.body.prepend(target);
+    try {
+        const canvas = await html2canvas(target, {
+            backgroundColor: '#F9F6F0',
+            scale: 2,
+            onclone: (doc, node) => { node.style.zIndex = '0'; }
+        });
+        return canvas.toDataURL('image/jpeg', quality);
+    } finally {
+        target.remove();
+    }
 }
 
-function saveResult() {
-    if (currentIndex === 0) return alert("尚未翻棋！");
-    const name = prompt("為卦象命名 (如: 2026感情占卜):");
-    if (!name) return;
+async function captureBoard() {
+    const round = roundNumber;
+    showToast('正在產生命盤圖…');
+    try {
+        const image = await makeBoardImage(0.92);
+        if (round !== roundNumber || activeScreen !== 'manage') return;
+        boardImageB64 = image;
+        document.getElementById('capturedPreviewImg').src = image;
+        openModal('captureModal');
+    } catch (error) {
+        showToast('截圖產生失敗');
+    }
+}
+
+async function shareOrDownloadCapture() {
+    if (!boardImageB64) return;
+    try {
+        const res = await fetch(boardImageB64);
+        const blob = await res.blob();
+        const file = new File([blob], `棋遇解憂室_${new Date().getTime()}.jpg`, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+                title: '棋遇解憂室｜象棋卜卦命盤',
+                files: [file]
+            });
+            return;
+        }
+    } catch (e) {}
+
+    // 備援下載
+    const link = document.createElement('a');
+    link.download = `棋遇解憂室_${new Date().getTime()}.jpg`;
+    link.href = boardImageB64;
+    link.click();
+    showToast("📥 已觸發下載，或請直接長按上方圖片儲存");
+}
+
+// ===================== Android 13+ 相容儲存與載入 Modal =====================
+function openSaveModal() {
+    if (currentIndex === 0) {
+        showToast("⚠️ 尚未翻開任何棋子，無法儲存！");
+        return;
+    }
+    const cat = document.getElementById('queryCategory').value;
+    document.getElementById('saveRecordName').value = `${cat}占卜_${new Date().toLocaleDateString()}`;
+    openModal('saveModal');
+}
+
+function confirmSaveResult() {
+    const name = document.getElementById('saveRecordName').value.trim();
+    if (!name) {
+        showToast("⚠️ 請輸入紀錄名稱！");
+        return;
+    }
     const data = {
         name, mode: currentMode, q: document.getElementById('userQuestion').value, cat: document.getElementById('queryCategory').value,
         placed, remaining, shuffleLeft, currentIndex, isVerified, shengCount
@@ -1499,22 +1557,37 @@ function saveResult() {
     let saved = JSON.parse(localStorage.getItem('chessSaved') || '[]');
     saved.push(data);
     localStorage.setItem('chessSaved', JSON.stringify(saved));
-    alert("卦象已儲存！");
+    closeModal('saveModal');
+    showToast(`✅ 卦象「${name}」已儲存！`);
 }
 
-function loadResult() {
+function openLoadModal() {
     let saved = JSON.parse(localStorage.getItem('chessSaved') || '[]');
-    if (saved.length === 0) return alert("沒有儲存的紀錄。");
-    const names = saved.map(r => r.name);
-    const sel = prompt(`輸入要載入的名稱:\n${names.join('\n')}`);
-    if (!sel) return;
-    const data = saved.find(r => r.name === sel);
-    if (!data) return alert("找不到該紀錄。");
-    
-    if (currentMode !== data.mode) switchMode(data.mode);
+    if (saved.length === 0) {
+        showToast("⚠️ 目前沒有已儲存的紀錄");
+        return;
+    }
+    const select = document.getElementById('loadRecordSelect');
+    select.innerHTML = '';
+    saved.forEach((r, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${r.name} (${r.mode === 'five' ? '五子占卜' : '32子命盤'})`;
+        select.appendChild(opt);
+    });
+    openModal('loadModal');
+}
+
+function confirmLoadResult() {
+    let saved = JSON.parse(localStorage.getItem('chessSaved') || '[]');
+    const idx = document.getElementById('loadRecordSelect').value;
+    const data = saved[idx];
+    if (!data) return;
+
+    switchMode(data.mode);
     placed = data.placed || {}; remaining = data.remaining || [];
     shuffleLeft = data.shuffleLeft ?? 3; currentIndex = data.currentIndex || 0;
-    isVerified = data.isVerified || false; shengCount = data.shengCount || 0;
+    isVerified = Boolean(data.isVerified); shengCount = data.shengCount || 0;
     document.getElementById('userQuestion').value = data.q || '';
     if(data.cat) document.getElementById('queryCategory').value = data.cat;
     
@@ -1530,28 +1603,45 @@ function loadResult() {
     
     renderPool(); updateStatusUI();
     
+    closeModal('loadModal');
+    screenHistory.length = 0;
+    showScreen('home', false);
     if (currentIndex >= maxPieces) {
-        if(currentMode === 'five') {
-            document.getElementById('bobeiCard').style.display = 'block';
-            updateBobeiLights();
-            if(isVerified) {
-                document.getElementById('bobeiBadge').textContent = '🌟 已獲三聖筊認證！';
-                document.getElementById('bobeiBtn').disabled = true;
-                document.getElementById('bobeiBtn').textContent = '✨ 認證成功';
-                renderLocalOracle();
-                document.getElementById('btnRequestFull').style.display = 'flex';
+        if (currentMode === 'full' || isVerified) {
+            if (isVerified) {
+                updateBobeiLights();
+                document.getElementById('bobeiBadge').textContent = '已獲三聖筊認證';
+                document.getElementById('bobeiDesc').textContent = '指導靈已確認此卦象，可以查看解卦。';
+                document.getElementById('bobeiBtn').textContent = '查看解卦';
             }
+            getShortSummary();
         } else {
-            renderLocalOracle();
-            document.getElementById('btnRequestFull').style.display = 'flex';
+            updateBobeiLights();
+            showScreen('toss');
         }
     } else {
-        const next = document.getElementById(`cell-${currentIndex+1}`);
-        if(next) next.classList.add('active-target');
+        document.getElementById(`cell-${currentIndex + 1}`)?.classList.add('active-target');
+        showScreen('draw');
+    }
+    showToast(`已載入「${data.name}」`);
+}
+
+function deleteSelectedResult() {
+    let saved = JSON.parse(localStorage.getItem('chessSaved') || '[]');
+    const idx = document.getElementById('loadRecordSelect').value;
+    if (idx === '' || !saved[idx]) return;
+    const removed = saved.splice(idx, 1);
+    localStorage.setItem('chessSaved', JSON.stringify(saved));
+    showToast(`🗑️ 已刪除「${removed[0].name}」`);
+    if (saved.length === 0) {
+        closeModal('loadModal');
+    } else {
+        openLoadModal();
     }
 }
 
-window.onload = resetGame;
+resetGame();
+showScreen('home', false);
 </script>
 </body>
 </html>
