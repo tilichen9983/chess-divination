@@ -758,6 +758,24 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     .manual-pool .chess-piece { font-size: clamp(.82rem, 2.6vw, 1.2rem); }
 }
 
+.home-screen { grid-template-rows: minmax(0, 1fr) auto auto; }
+.home-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.compass-footer { display: grid; gap: 5px; }
+.compass-footer .btn-secondary { min-height: 32px; }
+.reflection-screen { grid-template-rows: auto minmax(0, 1fr); }
+.reflection-screen h2 { margin: 0; font-size: 1.08rem; color: #374e38; }
+.reflection-screen h3 { margin: 0; font-size: 1rem; color: #374e38; }
+.reflection-content { min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 9px; }
+.reflection-card { padding: 10px; display: grid; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+.reflection-card p { margin: 0; font-size: .875rem; white-space: pre-wrap; }
+.reflection-card textarea { width: 100%; resize: vertical; min-height: 70px; font: inherit; padding: 8px; }
+.reflection-week-nav { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; text-align: center; }
+.reflection-period { font-size: .85rem; }
+.reflection-option { display: flex; align-items: center; gap: 8px; font-size: .875rem; }
+.reflection-option input { width: 18px; height: 18px; flex-shrink: 0; }
+.reflection-screen .btn-primary { width: 100%; }
+@media (orientation: landscape) and (max-height: 520px) { .home-screen > .home-footer { grid-column: 2; } }
+
 </style>
 </head>
 <body>
@@ -787,7 +805,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
                 <strong>微光羅盤－內在指引卡</strong><span>每日一張・內在指引</span>
             </button>
         </div>
-        <button class="btn-secondary" type="button" onclick="openLoadModal()">載入命盤</button>
+        <div class="home-footer">
+            <button class="btn-secondary" type="button" onclick="openLoadModal()">載入命盤</button>
+            <button class="btn-secondary" id="openWeekly" type="button" onclick="showScreen('weekly')">我的本週回顧</button>
+        </div>
     </section>
     <section class="screen compass-screen" id="compassScreen" data-screen="compass" aria-labelledby="screenTitle" hidden>
         <p class="compass-date"><time id="compassDate"></time></p>
@@ -804,7 +825,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             </div>
         </div>
         <button class="btn-primary" id="compassDraw" type="button" onclick="drawCompassCard()">抽取今日指引</button>
-        <p class="compass-help" id="compassDrawn" hidden>今日已抽取，明天 00:00（臺灣時間）可再抽牌。</p>
+        <div class="compass-footer" id="compassDrawn" hidden>
+            <p class="compass-help">今日已抽取，明天 00:00（臺灣時間）可再抽牌。</p>
+            <button class="btn-secondary" id="openNote" type="button" onclick="showScreen('note')">留一句</button>
+        </div>
     </section>
     <section class="screen setup-screen" id="setupScreen" data-screen="setup" aria-labelledby="screenTitle" hidden>
         <form class="screen-body setup-form" onsubmit="event.preventDefault(); startDrawing()">
@@ -903,6 +927,24 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             <button class="btn-secondary restart-button" type="button" onclick="restartGame()">重新排盤</button>
         </div>
     </section>
+    <section class="screen reflection-screen" data-screen="note" aria-labelledby="screenTitle" hidden>
+        <h2 id="noteHeading"></h2>
+        <div class="reflection-content">
+            <form class="ui-card reflection-card" onsubmit="event.preventDefault(); saveReflectionNote()">
+                <label for="noteText">今天想留給自己的一句話</label>
+                <textarea class="field" id="noteText" maxlength="280" rows="3"></textarea>
+                <button class="btn-primary" type="submit">儲存日誌</button>
+            </form>
+        </div>
+    </section>
+    <section class="screen reflection-screen" data-screen="weekly" aria-labelledby="screenTitle" hidden>
+        <nav class="reflection-week-nav" aria-label="選擇回顧週次">
+            <button class="btn-secondary" type="button" onclick="moveReflectionWeek(-7)">上一週</button>
+            <span class="reflection-period" id="reflectionPeriod" aria-live="polite"></span>
+            <button class="btn-secondary" id="reflectionNext" type="button" onclick="moveReflectionWeek(7)">下一週</button>
+        </nav>
+        <div class="reflection-content" id="reflectionItems"></div>
+    </section>
     <section class="screen manual-screen" id="manualScreen" data-screen="manual" aria-labelledby="screenTitle" hidden>
         <p class="manual-status" id="manualStatus" role="status"></p>
         <div class="manual-body">
@@ -952,6 +994,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         <h3 id="saveModalTitle" tabindex="-1">💾 儲存當前卦象</h3>
         <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">請為此次卦象或命盤輸入紀錄名稱：</p>
         <input type="text" id="saveRecordName" class="modal-input" placeholder="例如：2026感情占卜">
+        <label class="reflection-option" id="saveFollowOption" hidden>
+            <input type="checkbox" id="saveFollow"> 一週後回顧這一卦
+        </label>
         <button class="btn-primary" onclick="confirmSaveResult()" style="background: var(--primary-dark);">✅ 確認儲存</button>
     </div>
 </div>
@@ -1133,6 +1178,8 @@ const screenTitles = {
     toss: '擲筊請示',
     result: '解卦結果',
     manage: '命盤操作',
+    note: '微光日誌',
+    weekly: '我的本週回顧',
     manual: '手動排盤'
 };
 let activeScreen = 'home';
@@ -1293,6 +1340,14 @@ function returnHomeForNewQuestion() {
 }
 
 function showScreen(screen, remember = true) {
+    if (screen === 'note' || screen === 'weekly') {
+        if (!canUseReflection()) return;
+        if (screen === 'note' && !openReflectionNote()) return;
+        if (screen === 'weekly') {
+            reflectionWeek = weekStart(compassDay(new Date()));
+            renderReflectionWeek();
+        }
+    }
     if (activeScreen !== screen && remember) {
         const previous = screenHistory.lastIndexOf(screen);
         if (previous >= 0) screenHistory.splice(previous);
@@ -2109,6 +2164,176 @@ async function shareOrDownloadCapture() {
 }
 
 // ===================== Android 13+ 相容儲存與載入 Modal =====================
+// Test builds grant access. A subscription build can provide verified account access here.
+const reflectionAccessMode = 'test';
+function reflectionAllowed() {
+    return reflectionAccessMode === 'test';
+}
+function canUseReflection() {
+    if (reflectionAllowed()) return true;
+    showToast('此功能需要有效的會員訂閱。');
+    return false;
+}
+
+const reflectionNoteKey = 'luminousCompass:notes';
+let noteDay;
+let noteCardId;
+let reflectionWeek;
+
+function shiftReflectionDay(day, offset) {
+    const date = new Date(day + 'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate() + offset);
+    return date.toISOString().slice(0, 10);
+}
+
+function weekStart(day) {
+    const weekday = new Date(day + 'T00:00:00Z').getUTCDay();
+    return shiftReflectionDay(day, -((weekday + 6) % 7));
+}
+
+function reflectionStorage(key, fallback) {
+    return JSON.parse(localStorage.getItem(key) ?? fallback);
+}
+
+function openReflectionNote() {
+    try {
+        const day = compassDay(new Date());
+        const card = savedCompassCard(compassStoragePrefix + day);
+        if (!card) {
+            showToast('抽取今日指引後，就可以留下一句日誌。');
+            return false;
+        }
+        noteDay = day;
+        noteCardId = card.id;
+        document.getElementById('noteHeading').textContent = day + '・' + card.title;
+        document.getElementById('noteText').value = reflectionStorage(reflectionNoteKey, '{}')[day]?.text ?? '';
+        return true;
+    } catch {
+        showToast('無法讀取日誌。');
+        return false;
+    }
+}
+
+function saveReflectionNote() {
+    if (activeScreen !== 'note' || !canUseReflection()) return;
+    const input = document.getElementById('noteText');
+    if (!input.value.trim()) {
+        input.focus();
+        showToast('請先寫下一句話。');
+        return;
+    }
+    try {
+        const notes = reflectionStorage(reflectionNoteKey, '{}');
+        notes[noteDay] = { cardId: noteCardId, text: input.value.trim() };
+        localStorage.setItem(reflectionNoteKey, JSON.stringify(notes));
+        showToast('已儲存今日的微光日誌。');
+        goBack();
+    } catch {
+        showToast('無法儲存日誌，請確認本機儲存功能。');
+    }
+}
+
+function moveReflectionWeek(offset) {
+    if (activeScreen !== 'weekly' || !canUseReflection()) return;
+    const next = shiftReflectionDay(reflectionWeek, offset);
+    if (next > weekStart(compassDay(new Date()))) return;
+    reflectionWeek = next;
+    renderReflectionWeek();
+}
+
+function renderReflectionWeek() {
+    const today = compassDay(new Date());
+    const current = reflectionWeek === weekStart(today);
+    const end = shiftReflectionDay(reflectionWeek, 6);
+    const list = document.getElementById('reflectionItems');
+    document.getElementById('reflectionPeriod').textContent = reflectionWeek + ' ～ ' + end;
+    document.getElementById('reflectionNext').disabled = current;
+    list.replaceChildren();
+    list.scrollTop = 0;
+
+    function addCard(title, ...lines) {
+        const article = document.createElement('article');
+        article.className = 'ui-card reflection-card';
+        const heading = document.createElement('h3');
+        heading.textContent = title;
+        article.appendChild(heading);
+        for (const line of lines.filter(Boolean)) {
+            const p = document.createElement('p');
+            p.textContent = line;
+            article.appendChild(p);
+        }
+        list.appendChild(article);
+        return article;
+    }
+
+    try {
+        const notes = reflectionStorage(reflectionNoteKey, '{}');
+        const records = reflectionStorage('chessSaved', '[]');
+        records.forEach((record, index) => {
+            const review = record.review;
+            if (!review) return;
+            const date = review.completedOn || review.due;
+            const inWeek = date >= reflectionWeek && date <= end;
+            const pending = current && !review.completedOn;
+            if (!inWeek && !pending) return;
+            const timed = !review.completedOn && today >= review.due;
+            const article = addCard('解惑追蹤・' + record.name,
+                review.completedOn ? '已回顧・' + review.completedOn : '回顧日・' + review.due,
+                record.q, review.text);
+            if (timed) {
+                const form = document.createElement('form');
+                form.className = 'reflection-card';
+                const label = document.createElement('label');
+                label.htmlFor = 'reflection-review-' + index;
+                label.textContent = '這一週發生了什麼？';
+                const input = document.createElement('textarea');
+                input.id = label.htmlFor;
+                input.className = 'field';
+                input.maxLength = 280;
+                input.rows = 2;
+                input.required = true;
+                const button = document.createElement('button');
+                button.className = 'btn-primary';
+                button.type = 'submit';
+                button.textContent = '完成回顧';
+                form.append(label, input, button);
+                form.onsubmit = event => {
+                    event.preventDefault();
+                    completeReflectionReview(review.id, input.value.trim());
+                };
+                article.appendChild(form);
+            }
+        });
+        for (let day = reflectionWeek; day <= end && day <= today; day = shiftReflectionDay(day, 1)) {
+            const note = notes[day];
+            const noteCard = note && getCompassCards()[note.cardId - 1];
+            const card = noteCard || savedCompassCard(compassStoragePrefix + day);
+            if (card) addCard('微光指引・' + card.title, day, card.message, note?.text);
+        }
+        if (!list.childElementCount) addCard('這一週還沒有紀錄', '每日抽卡後可以留一句，或在儲存五子卦時安排一週後回顧。');
+    } catch {
+        list.replaceChildren();
+        addCard('無法讀取回顧紀錄', '請確認本機儲存功能可用。');
+    }
+}
+
+function completeReflectionReview(id, text) {
+    if (activeScreen !== 'weekly' || !text || !canUseReflection()) return;
+    const today = compassDay(new Date());
+    try {
+        const records = reflectionStorage('chessSaved', '[]');
+        const record = records.find(item => item.review?.id === id);
+        if (!record || record.review.completedOn || today < record.review.due) return;
+        record.review.completedOn = today;
+        record.review.text = text;
+        localStorage.setItem('chessSaved', JSON.stringify(records));
+        renderReflectionWeek();
+        showToast('已儲存這一卦的回顧。');
+    } catch {
+        showToast('無法儲存回顧，請確認本機儲存功能。');
+    }
+}
+
 function openSaveModal() {
     if (currentIndex === 0) {
         showToast("⚠️ 尚未翻開任何棋子，無法儲存！");
@@ -2116,6 +2341,9 @@ function openSaveModal() {
     }
     const title = currentMode === 'five' ? document.getElementById('queryCategory').value + '占卜' : '生命命盤';
     document.getElementById('saveRecordName').value = title + '_' + new Date().toLocaleDateString();
+    document.getElementById('saveFollow').checked = false;
+    document.getElementById('saveFollow').disabled = !reflectionAllowed();
+    document.getElementById('saveFollowOption').hidden = currentMode !== 'five' || currentIndex !== maxPieces;
     openModal('saveModal');
 }
 
@@ -2133,10 +2361,26 @@ function confirmSaveResult() {
         data.q = document.getElementById('userQuestion').value;
         data.cat = document.getElementById('queryCategory').value;
     }
-    let saved = JSON.parse(localStorage.getItem('chessSaved') || '[]');
-    saved.push(data);
-    localStorage.setItem('chessSaved', JSON.stringify(saved));
+    if (currentMode === 'five' && currentIndex === maxPieces && document.getElementById('saveFollow').checked) {
+        if (!canUseReflection()) return;
+        data.review = {
+            id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
+            due: shiftReflectionDay(compassDay(new Date()), 7)
+        };
+    }
+    try {
+        const saved = reflectionStorage('chessSaved', '[]');
+        saved.push(data);
+        localStorage.setItem('chessSaved', JSON.stringify(saved));
+    } catch {
+        showToast('無法儲存命盤，請確認本機儲存功能。');
+        return;
+    }
     closeModal('saveModal');
+    if (data.review) {
+        showToast('已儲存命盤，將於 ' + data.review.due + ' 在每週回顧中開放補記。');
+        return;
+    }
     showToast(`✅ 卦象「${name}」已儲存！`);
 }
 
