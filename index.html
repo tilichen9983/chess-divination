@@ -723,7 +723,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
                 <svg class="bobei-svg" viewBox="0 0 100 140" id="cupRight"></svg>
             </div>
             <div class="bobei-result-badge" id="bobeiBadge" role="status" style="color:var(--text-muted);">請誠心默念問題後點擊擲筊</div>
-            <div class="bobei-result-desc" id="bobeiDesc">連續擲出三個聖筊，即代表確認此卦為最佳解答。</div>
+            <div class="bobei-result-desc" id="bobeiDesc">本局最多擲十次，連續擲出三個聖筊即可解卦。</div>
             <button class="btn-primary" id="bobeiBtn" onclick="throwBobei()">🌙 誠心擲筊請示</button>
         </div>
 
@@ -756,7 +756,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 <div class="modal-overlay toss-limit-overlay" id="tossLimitModal" role="alertdialog" aria-modal="true" aria-labelledby="tossLimitTitle" aria-describedby="tossLimitMessage">
     <div class="modal-card">
         <h3 id="tossLimitTitle" tabindex="-1">給自己一點時間</h3>
-        <p id="tossLimitMessage">這一局擲了七次，還沒有連續三個聖筊。可以先歇一歇，等心情沉澱後，再帶著想問的事重新排盤。</p>
+        <p id="tossLimitMessage">這一局剩下的次數已無法湊成連續三個聖筊。可以先歇一歇，等心情沉澱後，再帶著想問的事重新排盤。</p>
         <button class="btn-primary" type="button" onclick="closeModal('tossLimitModal')">回首頁</button>
     </div>
 </div>
@@ -972,24 +972,42 @@ let modalTrigger;
 let roundNumber = 0;
 const screenHistory = [];
 
-const TOSS_LIMIT = 7;
+const TOSS_LIMIT = 10;
+const REQUIRED_SHENG = 3;
 let tossCount = 0;
 
 const calendarOptions = { timeZone: 'Asia/Taipei', year: 'numeric', month: 'long', day: 'numeric' };
 const solarDateFormat = new Intl.DateTimeFormat('zh-TW', calendarOptions);
-const lunarDateFormat = new Intl.DateTimeFormat('zh-TW-u-ca-chinese-nu-latn', calendarOptions);
+// Read numeric calendar parts and render the year, month and day in Traditional Chinese.
+const lunarDateFormat = new Intl.DateTimeFormat('en-US-u-ca-chinese-nu-latn', { ...calendarOptions, month: 'numeric' });
+const heavenlyStems = '甲乙丙丁戊己庚辛壬癸';
+const earthlyBranches = '子丑寅卯辰巳午未申酉戌亥';
+const lunarMonths = ['', '正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
 const lunarDays = [
     '', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
     '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
     '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
 ];
 
+function formatLunarDate(parts) {
+    const lunar = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+    const year = Number(lunar.relatedYear);
+    const monthPart = /^(\d{1,2})(bis)?$/i.exec(lunar.month);
+    const month = monthPart && lunarMonths[Number(monthPart[1])];
+    const day = lunarDays[Number(lunar.day)];
+    if (!Number.isInteger(year) || year < 4 || !month || !day) return '農曆日期暫不可用';
+    const cycle = year - 4;
+    const yearName = heavenlyStems[cycle % heavenlyStems.length] + earthlyBranches[cycle % earthlyBranches.length];
+    return '農曆 ' + yearName + '年' + (monthPart[2] ? '閏' : '') + month + day;
+}
+
 function updateHomeDates(now = new Date()) {
     document.getElementById('solarDate').textContent = solarDateFormat.format(now);
-    const lunar = Object.fromEntries(lunarDateFormat.formatToParts(now).map(({ type, value }) => [type, value]));
-    const month = { '冬月': '十一月', '臘月': '十二月', '腊月': '十二月' }[lunar.month] || lunar.month;
-    const day = lunarDays[Number(lunar.day)] || lunar.day;
-    document.getElementById('lunarDate').textContent = '農曆 ' + (lunar.yearName ? lunar.yearName + '年' : '') + month + day;
+    document.getElementById('lunarDate').textContent = formatLunarDate(lunarDateFormat.formatToParts(now));
+}
+
+function canCompleteToss() {
+    return shengCount + (TOSS_LIMIT - tossCount) >= REQUIRED_SHENG;
 }
 
 function updateTossProgress() {
@@ -1267,7 +1285,7 @@ function initBobei() {
     document.getElementById('cupRight').innerHTML = getCupSvgContent('yin', true);
     document.getElementById('bobeiBadge').textContent = '請誠心默念問題後點擊擲筊';
     document.getElementById('bobeiBadge').style.color = 'var(--text-muted)';
-    document.getElementById('bobeiDesc').textContent = '連續擲出三個聖筊，即代表確認此卦為最佳解答。';
+    document.getElementById('bobeiDesc').textContent = '本局最多擲十次，連續擲出三個聖筊即可解卦。';
     document.getElementById('bobeiBtn').disabled = false;
     document.getElementById('bobeiBtn').textContent = '🌙 誠心擲筊請示';
     updateBobeiLights();
@@ -1278,7 +1296,7 @@ function updateBobeiLights() {
         const light = document.getElementById(`light-${i}`);
         light.classList.remove('lit', 'lit-gold');
         if (i <= shengCount) {
-            if (shengCount >= 3) {
+            if (shengCount >= REQUIRED_SHENG) {
                 light.classList.add('lit-gold');
             } else {
                 light.classList.add('lit');
@@ -1294,7 +1312,7 @@ function throwBobei() {
     }
     const btn = document.getElementById('bobeiBtn');
     if (btn.disabled || currentMode !== 'five' || currentIndex < maxPieces) return;
-    if (tossCount >= TOSS_LIMIT) {
+    if (!canCompleteToss()) {
         showTossLimitReminder();
         return;
     }
@@ -1323,7 +1341,7 @@ function throwBobei() {
             shengCount++;
             updateBobeiLights();
 
-            if (shengCount >= 3) {
+            if (shengCount >= REQUIRED_SHENG) {
                 isVerified = true;
                 badge.textContent = '🌟 已獲三聖筊認證！';
                 badge.style.color = 'var(--accent-gold)';
@@ -1349,7 +1367,7 @@ function throwBobei() {
             badge.style.color = '#C0392B';
             desc.textContent = '方向未明或時機未到，請靜心調整呼吸後重新擲筊請示。';
         }
-        if (tossCount === TOSS_LIMIT) {
+        if (!canCompleteToss()) {
             showTossLimitReminder();
             return;
         }
@@ -1805,7 +1823,7 @@ function confirmLoadResult() {
         } else {
             updateBobeiLights();
             showScreen('toss');
-            if (tossCount >= TOSS_LIMIT) showTossLimitReminder();
+            if (!canCompleteToss()) showTossLimitReminder();
         }
     } else {
         document.getElementById(`cell-${currentIndex + 1}`)?.classList.add('active-target');
