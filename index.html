@@ -826,7 +826,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             </button>
         </div>
         <div class="home-footer">
-            <button class="btn-secondary" type="button" onclick="openLoadModal()">載入命盤</button>
+            <button class="btn-secondary" id="oracleHistory" type="button" onclick="openLoadModal('five', true)">歷史卦象</button>
             <button class="btn-secondary" id="openWeekly" type="button" onclick="showScreen('weekly')">我的本週回顧</button>
             <button class="btn-secondary" id="openPractice" type="button" onclick="showScreen('practice')">主題練習</button>
             <button class="btn-secondary" id="openChartNotes" type="button" onclick="showScreen('chartNotes')">我的命盤筆記</button>
@@ -901,7 +901,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             </div>
         </div>
         <button class="btn-primary" id="btnAnalyze" type="button" onclick="advanceFromBoard()"></button>
-        <button class="btn-secondary" type="button" onclick="showScreen('manage')">命盤操作</button>
+        <button class="btn-secondary" type="button" id="boardOperations" onclick="openBoardOperations()">命盤操作</button>
     </section>
     <section class="screen toss-screen" id="tossScreen" data-screen="toss" aria-labelledby="screenTitle" hidden>
         <div class="ui-card bobei-card" id="bobeiCard">
@@ -942,9 +942,17 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         <div class="manage-options">
             <button class="btn-primary" id="manualStart" type="button" onclick="startManualDrawing()">手動排盤</button>
             <button class="btn-secondary" type="button" onclick="openSaveModal()">儲存命盤</button>
-            <button class="btn-secondary" type="button" onclick="openLoadModal()">載入命盤</button>
-            <button class="btn-secondary" id="manageChartNotes" type="button" onclick="showScreen('chartNotes')" hidden>我的命盤筆記</button>
+            <button class="btn-secondary" type="button" onclick="openLoadModal('full')">載入命盤</button>
+            <button class="btn-secondary" id="manageChartNotes" type="button" onclick="showScreen('chartNotes')">我的命盤筆記</button>
             <button class="btn-secondary" type="button" onclick="captureBoard()">截圖命盤</button>
+            <button class="btn-secondary restart-button" type="button" onclick="restartGame()">重新排盤</button>
+        </div>
+    </section>
+    <section class="screen manage-screen" id="oracleManageScreen" data-screen="oracleManage" aria-labelledby="screenTitle" hidden>
+        <div class="manage-options">
+            <button class="btn-secondary" type="button" onclick="openSaveModal()">儲存卦象</button>
+            <button class="btn-secondary" type="button" onclick="openLoadModal('five')">載入卦象</button>
+            <button class="btn-secondary" type="button" onclick="captureBoard()">截圖卦象</button>
             <button class="btn-secondary" id="editQuestionBtn" type="button" onclick="editOracleQuestion()">修改問題</button>
             <button class="btn-secondary restart-button" type="button" onclick="restartGame()">重新排盤</button>
         </div>
@@ -1062,7 +1070,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     <div class="modal-card">
         <button class="modal-close" type="button" aria-label="關閉" onclick="closeModal('saveModal')">✕</button>
         <h3 id="saveModalTitle" tabindex="-1">💾 儲存當前卦象</h3>
-        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">請為此次卦象或命盤輸入紀錄名稱：</p>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">請輸入紀錄名稱。</p>
         <input type="text" id="saveRecordName" class="modal-input" placeholder="例如：2026感情占卜">
         <label class="reflection-option" id="saveFollowOption" hidden>
             <input type="checkbox" id="saveFollow"> 一週後回顧這一卦
@@ -1076,7 +1084,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     <div class="modal-card">
         <button class="modal-close" type="button" aria-label="關閉" onclick="closeModal('loadModal')">✕</button>
         <h3 id="loadModalTitle" tabindex="-1">📂 載入已存卦象</h3>
-        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">請選擇要載入的歷史紀錄：</p>
+        <p id="loadRecordHint" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">請選擇要載入的紀錄。</p>
         <select id="loadRecordSelect" class="modal-input"></select>
         <div style="display:flex; gap:8px;">
             <button class="btn-primary" onclick="confirmLoadResult()" style="background: var(--primary-dark); flex:2;">📂 載入選取紀錄</button>
@@ -1247,6 +1255,7 @@ const screenTitles = {
     board: '查看命盤',
     toss: '擲筊請示',
     result: '解卦結果',
+    oracleManage: '卦象操作',
     manage: '命盤操作',
     note: '微光日誌',
     weekly: '我的本週回顧',
@@ -1411,6 +1420,14 @@ function returnHomeForNewQuestion() {
     showScreen('home', false);
 }
 
+function openBoardOperations() {
+    showScreen(currentMode === 'five' ? 'oracleManage' : 'manage');
+}
+
+function boardRecordLabel(mode = currentMode) {
+    return mode === 'five' ? '卦象' : '命盤';
+}
+
 function showScreen(screen, remember = true) {
     if (['note', 'weekly', 'practice', 'chartNotes', 'chartReview'].includes(screen) && !canUseReflection()) return;
     if (screen === 'practice') safeStudy(() => renderPractice());
@@ -1456,15 +1473,12 @@ function showScreen(screen, remember = true) {
         if (five) updateQuestionExample();
     }
     if (screen === 'board') {
+        document.getElementById('boardOperations').textContent = boardRecordLabel() + '操作';
         const button = document.getElementById('btnAnalyze');
         button.textContent = currentIndex === 0 ? '開始選棋'
             : currentIndex < maxPieces ? '繼續選棋'
             : !canReadBoard() ? '繼續擲筊'
             : '查看解卦';
-    }
-    if (screen === 'manage') {
-        document.getElementById('editQuestionBtn').hidden = !five;
-        document.getElementById('manageChartNotes').hidden = five;
     }
     if (screen === 'result') {
         document.getElementById('nextReadingBtn').textContent = five ? '下一個問事' : '下一張命盤';
@@ -1556,6 +1570,7 @@ let manualOrder = manualDrafts.full;
 const manualCellPrefix = 'manual-cell-';
 
 function openManualBoard() {
+    document.getElementById('manualBoard').setAttribute('aria-label', '手動' + boardRecordLabel());
     const grid = document.getElementById('manualBoard');
     manualOrder = manualDrafts[currentMode];
     if (!grid.childElementCount || grid.dataset.mode !== currentMode) {
@@ -1689,16 +1704,13 @@ function validateOracleQuestion() {
 }
 
 function startManualDrawing() {
-    if (currentMode === 'five' && activeScreen === 'manage' && !document.getElementById('userQuestion').value.trim()) {
-        editOracleQuestion();
-    }
     if (validateOracleQuestion()) showScreen('manual');
 }
 
 function startDrawing() {
     if (!validateOracleQuestion()) return;
     document.getElementById('userQuestion').blur();
-    if (currentMode === 'five' && screenHistory.at(-1) === 'manage') {
+    if (currentMode === 'five' && oracleQuestionDraft) {
         oracleQuestionDraft = null;
         if (hasAnalyzed) renderLocalOracle();
         goBack();
@@ -2406,9 +2418,9 @@ async function makeBoardImage(quality) {
     target.className = 'print-board';
     const board = document.getElementById('captureTarget').cloneNode(true);
     const title = document.createElement('h2');
-    title.textContent = currentMode === 'five' ? '象棋占卜命盤' : '三十二子命盤';
+    title.textContent = currentMode === 'five' ? '象棋占卜卦象' : '三十二子命盤';
     target.append(title, board);
-    if (currentMode === 'five' && currentIndex === maxPieces) {
+    if (currentMode === 'five' && currentIndex === maxPieces && !manualFiveBoard) {
         const cups = document.getElementById('bobeiCard').cloneNode(true);
         cups.querySelector('button').remove();
         target.appendChild(cups);
@@ -2430,12 +2442,17 @@ async function makeBoardImage(quality) {
 
 async function captureBoard() {
     const round = roundNumber;
-    showToast('正在產生命盤圖…');
+    const origin = activeScreen;
+    const label = boardRecordLabel();
+    showToast('正在產生' + label + '圖…');
     try {
         const image = await makeBoardImage(0.92);
-        if (round !== roundNumber || activeScreen !== 'manage') return;
+        if (round !== roundNumber || activeScreen !== origin) return;
         boardImageB64 = image;
-        document.getElementById('capturedPreviewImg').src = image;
+        const preview = document.getElementById('capturedPreviewImg');
+        preview.src = image;
+        preview.alt = label + '截圖';
+        document.getElementById('captureModalTitle').textContent = label + '截圖已完成';
         openModal('captureModal');
     } catch (error) {
         showToast('截圖產生失敗');
@@ -2450,7 +2467,7 @@ async function shareOrDownloadCapture() {
         const file = new File([blob], `棋遇解憂室_${new Date().getTime()}.jpg`, { type: 'image/jpeg' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({
-                title: '棋遇解憂室｜象棋卜卦命盤',
+                title: '棋遇解憂室｜' + boardRecordLabel() + '截圖',
                 files: [file]
             });
             return;
@@ -2646,6 +2663,7 @@ function openSaveModal() {
     document.getElementById('saveFollow').checked = false;
     document.getElementById('saveFollow').disabled = !reflectionAllowed();
     document.getElementById('saveFollowOption').hidden = currentMode !== 'five' || currentIndex !== maxPieces;
+    document.getElementById('saveModalTitle').textContent = '儲存' + boardRecordLabel();
     openModal('saveModal');
 }
 
@@ -2677,32 +2695,36 @@ function confirmSaveResult() {
         saved.push(data);
         localStorage.setItem('chessSaved', JSON.stringify(saved));
     } catch {
-        showToast('無法儲存命盤，請確認本機儲存功能。');
+        showToast('無法儲存' + boardRecordLabel() + '，請確認本機儲存功能。');
         return;
     }
     if (data.chartId) chartSelection = data.chartId;
     closeModal('saveModal');
     if (data.review) {
-        showToast('已儲存命盤，將於 ' + data.review.due + ' 在每週回顧中開放補記。');
+        showToast('已儲存卦象，將於 ' + data.review.due + ' 在每週回顧中開放補記。');
         return;
     }
-    showToast(`✅ 卦象「${name}」已儲存！`);
+    showToast('已儲存' + boardRecordLabel() + '「' + name + '」。');
 }
 
-function openLoadModal() {
-    let saved = JSON.parse(localStorage.getItem('chessSaved') || '[]');
-    if (saved.length === 0) {
-        showToast("⚠️ 目前沒有已儲存的紀錄");
+let loadRecordMode = 'five';
+
+function fillLoadRecords(saved) {
+    const options = saved.flatMap((record, index) => record.mode === loadRecordMode ? [new Option(record.name, index)] : []);
+    document.getElementById('loadRecordSelect').replaceChildren(...options);
+    return options.length > 0;
+}
+
+function openLoadModal(mode = currentMode, fromHome = false) {
+    const saved = reflectionStorage('chessSaved', '[]');
+    loadRecordMode = mode;
+    const label = boardRecordLabel(mode);
+    if (!fillLoadRecords(saved)) {
+        showToast('目前沒有已儲存的' + label + '。');
         return;
     }
-    const select = document.getElementById('loadRecordSelect');
-    select.innerHTML = '';
-    saved.forEach((r, idx) => {
-        const opt = document.createElement('option');
-        opt.value = idx;
-        opt.textContent = `${r.name} (${r.mode === 'five' ? '五子占卜' : '32子命盤'})`;
-        select.appendChild(opt);
-    });
+    document.getElementById('loadModalTitle').textContent = fromHome ? '歷史卦象' : '載入' + label;
+    document.getElementById('loadRecordHint').textContent = '請選擇要載入的' + label + '。';
     openModal('loadModal');
 }
 
@@ -2710,7 +2732,7 @@ function confirmLoadResult() {
     let saved = JSON.parse(localStorage.getItem('chessSaved') || '[]');
     const idx = document.getElementById('loadRecordSelect').value;
     const data = saved[idx];
-    if (!data) return;
+    if (!data || data.mode !== loadRecordMode) return;
 
     if (data.chartId) chartSelection = data.chartId;
     switchMode(data.mode);
@@ -2761,15 +2783,11 @@ function confirmLoadResult() {
 function deleteSelectedResult() {
     let saved = JSON.parse(localStorage.getItem('chessSaved') || '[]');
     const idx = document.getElementById('loadRecordSelect').value;
-    if (idx === '' || !saved[idx]) return;
+    if (idx === '' || saved[idx]?.mode !== loadRecordMode) return;
     const removed = saved.splice(idx, 1);
     localStorage.setItem('chessSaved', JSON.stringify(saved));
     showToast(`🗑️ 已刪除「${removed[0].name}」`);
-    if (saved.length === 0) {
-        closeModal('loadModal');
-    } else {
-        openLoadModal();
-    }
+    if (!fillLoadRecords(saved)) closeModal('loadModal');
 }
 
 const studyTopics = {
