@@ -2038,21 +2038,6 @@ const starPrompts = {
     '兵卒': '你平常累積的小投入可能比自己以為的多。找一件願意持續做的小事，給它一段時間，再回頭看進展。'
 };
 
-const patternPrompts = {
-    '全紅/全黑格': '從你最有把握的判斷開始，找一項可能被自己忽略的條件。多看一個角度，也許就能多出一個選項。',
-    '好朋友格': '想一位你願意坦白說出困難的人。把需要的協助說得具體，也留意你能提供什麼回應，合作會更容易落實。',
-    '明君格': '回想最近有哪件事因為分工清楚而做得順。把同樣的方式用在眼前的問題，確認誰來決定、誰能協助。',
-    '暴動格': '情緒最強的時候，容易把暫時的反應當成定局。讓自己停一拍，分開寫下已知事實和當下的猜測。',
-    '三人同心格': '如果這件事需要幾個人一起完成，先確認彼此期待的成果是否一致，再把下一步分到各人能承接的範圍。',
-    '車馬包事業格': '把機會想得具體一點。找出一個可以先接觸的人、一個可以先試的做法，以及一個值得回頭檢查的時間。',
-    '將士象富貴格': '請熟悉情況的人看一遍你的想法，問他在哪個環節最容易出現落差。這份回饋能幫你辨認有哪些支持可以借力。',
-    '十字天助格': '留心已經出現在身邊的幫助。也許是一句提醒、一項準備好的資源，或是一個讓你能安心採取行動的時機。',
-    '雨傘格': '想想眼前的保護讓你安心在哪裡，又讓你在哪裡覺得伸展不開。先挑一件風險可控的小事，試著自己做主。',
-    '勝利格': '觀察周圍的人在哪個目標上有共識，並把這份共識用在一項可執行的安排，逐步推進你在意的事情。'
-};
-
-// A situation selects a specific observation and two practical paths.
-// The surrounding black/red balance determines which path to put first.
 const questionSituations = [
     [/復合|挽回|前任|前男友|前女友|重新在一起/u, '復合與重新聯絡',
         '先釐清當初分開的原因是否已有變化，以及雙方是否都願意重新對話。',
@@ -2112,16 +2097,6 @@ const questionSituations = [
         '記下哪些時段最有感、持續多久，以及你想找誰協助。']
 ];
 
-const starQuestionLenses = {
-    '將帥': '先確認你能自己決定的範圍',
-    '士仕': '先定下你願意接受的條件',
-    '象相': '先看看有哪些資源或人能提供支持',
-    '車俥': '先把事情縮成一個能試做的小步驟',
-    '馬傌': '先用小規模的嘗試取得回饋',
-    '包炮': '先驗證最影響判斷的一個假設',
-    '兵卒': '先從一件能持續的小事累積線索'
-};
-
 function questionAlternatives(question) {
     const match = question.match(/([^。！？!?；;，,]{2,24})[，, ]*(?:還是|或是)([^。！？!?；;，,]{2,24})(?=[。！？!?；;，,]|$)/u);
     if (!match) return [];
@@ -2161,63 +2136,116 @@ function financeFocus(question) {
     return financeQuestionTopics.find(([pattern]) => pattern.test(question))?.[1] ?? generalFinanceTopic;
 }
 
-const financeStarFocus = {
-    '將帥': '先掌握整體資金分配，看看哪筆款項最影響可用餘額',
-    '士仕': '先核對金額、費用與約定，找出還沒有確認的地方',
-    '象相': '先看看有哪些固定支出或可用資源，能讓現金流比較穩定',
-    '車俥': '先處理一筆能立刻核對的收入或支出',
-    '馬傌': '先比較不同收入來源，算清楚增加的時間和成本',
-    '包炮': '先驗證看起來有利的金額或條件是否確定',
-    '兵卒': '先從持續記錄的小額收支，看清楚錢實際流向哪裡'
+// Keep the technical pattern names in the engine for a future professional view.
+// Every detected pattern contributes to this reading, including overlapping patterns.
+const readingPatternSignals = {
+    '全紅/全黑格': [0, 1, 0],
+    '好朋友格': [2, 0, 0],
+    '明君格': [2, 0, 0],
+    '暴動格': [0, 2, 0],
+    '三人同心格': [2, 0, 0],
+    '車馬包事業格': [1, 1, 0],
+    '將士象富貴格': [1, 0, 1],
+    '十字天助格': [1, 0, 1],
+    '雨傘格': [0, 0, 2],
+    '勝利格': [2, 0, 0],
+    '消耗格': [0, 1, 0]
 };
 
-const financePatterns = {
-    '全紅/全黑格': ['資金容易集中在同一個來源或用途。', '列出如果這筆收入延後，或這項支出增加，哪一個月的餘額會先受影響。'],
-    '好朋友格': ['財運的助力可能來自熟人介紹客源、提供資訊或分擔成本。', '把情面和金錢條件分開，確認誰付款、何時入帳，以及你實際能收到多少。'],
-    '明君格': ['這格可從負責人是否掌握帳目，以及是否有人協助處理收付款來看。', '對照帳上金額和實收資料，確認誰追蹤未付款項。'],
-    '暴動格': ['這格提醒留意突然增加的費用、臨時的款項變動，或一時衝動的花費。', '先找出最大的一筆變動，再看它會不會影響必要支出。'],
-    '三人同心格': ['多人投入可帶來客源或分攤成本，實際收穫取決於分帳方式。', '核對每方投入、費用誰先出、淨收入如何分，以及各自的付款日期。'],
-    '車馬包事業格': ['開源機會可能伴隨交通、開發客戶或執行成本。', '挑一項機會，把預計收款扣掉成本，估算可留下的實收。'],
-    '將士象富貴格': ['可留意長期客戶、既有專業及穩定資源是否能支撐收入。', '找一項已確認、有紀錄能查的收入來源，核對金額與持續條件。'],
-    '十字天助格': ['這格可留意外部資源，例如額外案源、可申請的補助或可協商的付款條件。', '核對資格、金額和入帳日，等款項確定後再計入可用餘額。'],
-    '雨傘格': ['財務上的支援可能有用途、額度或時間限制。', '先寫明能動用的金額和限制，再確認要自行負擔多少。'],
-    '勝利格': ['共同安排有機會改善收支，但要確認共識是否能落到帳面。', '將對方同意的款項與截止日期記下，再以實際金流核對。'],
-    '消耗格': ['容易忽略反覆出現的小額支出、手續費或未收回的款項。', '挑一項反覆發生的費用，算一算一個月總共用了多少。']
-};
-
-function financePatternPage(name, focus) {
-    const key = name.startsWith('消耗格') ? '消耗格' : name;
-    const [meaning, check] = financePatterns[key];
-    return ['特殊格局', name, meaning + ' 本題可對照' + focus.metric + '。', check];
+function readBoardTone(board, patterns) {
+    const red = Object.values(board).filter(piece => piece.color === 'red').length;
+    const black = Object.values(board).length - red;
+    const [support, pressure, shelter] = patterns.reduce((total, pattern) => {
+        const key = pattern.name.startsWith('消耗格') ? '消耗格' : pattern.name;
+        const signals = readingPatternSignals[key];
+        return signals ? total.map((score, i) => score + signals[i]) : total;
+    }, [0, 0, 0]);
+    return { support, pressure, shelter, ready: red > black && support >= pressure, outward: red > black };
 }
 
-function questionReadingPages(question, category, center, star, red, black) {
+const everydayBoardCues = {
+    '將帥': '把你能決定的事和需要別人回應的事分開',
+    '士仕': '想清楚自己願意接受什麼條件',
+    '象相': '找一個能減輕負擔的安排',
+    '車俥': '把眼前的事縮成一個今天做得到的動作',
+    '馬傌': '先試一小步，看看有什麼真實回饋',
+    '包炮': '先確認目前最容易被想當然的一件事',
+    '兵卒': '挑一件你做得到、也願意持續做的小事'
+};
+
+const personalPrompts = {
+    '感情': ['先看你們相處得怎麼樣', '你期待的那份靠近，最近有沒有在對方的行動裡出現？', '挑一次最近的互動，只寫下對方說過或做過的事。'],
+    '工作': ['先找出工作裡真正卡住的地方', '你最近費力的地方，究竟是任務、工作方式，還是要跟人協調的部分？', '挑一件上週最耗力的工作，記下當時缺少的條件。'],
+    '學業': ['先找到卡住的那一小段', '有時候覺得整科都不行，只是因為同一種題目反覆把你攔住。', '找出最近做錯的一題，看看卡在看題、觀念，還是作答。'],
+    '人際': ['先把心裡那句話說清楚', '你在意的也許是事情本身，也可能是希望對方多把你的感受放在心上。', '寫下一句你願意對當事人說的話，說明發生什麼事和你希望怎麼調整。'],
+    '決策': ['先看哪個選項比較過得下去', '把自己放進每個選項的一個普通日子，看看時間、負擔和你重視的事會怎麼變。', '替每個選項各寫下一項想保留的條件，看看哪一項最難兼顧。'],
+    '健康狀態': ['先留意身體什麼時候最吃力', '可以從實際感受開始。最近什麼時候最不舒服？那時的作息或壓力有什麼變化？', '記下發生的時間、感受和持續多久，方便需要時向醫療專業人員說明。']
+};
+
+function blendedBoardVoice(tone, category) {
+    const { support, pressure, shelter, ready } = tone;
+    if (category === '財運') {
+        if (support && (pressure || shelter)) {
+            return pressure
+                ? '這一卦有消息可追，也有急著行動的壓力。聽到有人催你快一點時，' + (shelter ? '先看看手上的餘裕夠不夠應付變動。' : '給自己一點時間查證消息。')
+                : '這一卦有外力可借，但能動用的資源可能有限。先弄清楚哪些資源已經到手，哪些還只是口頭上有機會。';
+        }
+        if (pressure) return '這一卦比較像在提醒你，先看看哪一筆變動會牽動手邊的錢。尤其在很想趕快有結果的時候，容易忽略要自己承擔的部分。';
+        if (support) return '這一卦有機會從別人那裡多聽到一些消息。把聽來的消息當成查證的起點，接著看實際條件能不能對上。';
+        if (shelter) return '這一卦看重手上的餘裕。想想眼前有哪些錢是你能確定使用的，另外還有多少空間應付臨時變化。';
+        return ready ? '這一卦比較適合先把帳面上的情況弄清楚，從一筆你今天就能核對的收支開始。'
+            : '這一卦讀起來需要一點時間。先弄清楚手邊真正能用的錢，心裡比較不會一直被同一個疑問拉著走。';
+    }
+    if (support && (pressure || shelter)) return pressure
+        ? '這一卦兩股力同時在拉你。有人或資源可以幫你往前，但事情一急，容易答應太多。先借力做一小步，後面的決定留給自己。'
+        : '這一卦看得見願意幫忙的人，也看得見現實的限制。先接受你用得上的那一部分，替自己保留一點調整的空間。';
+    if (pressure) return '這一卦有些急。當你好想趕快得到答案時，可以先把最困擾你的那一件事說清楚，讓自己有一點時間看對方或事情怎麼回應。';
+    if (support) return '這一卦有可以借力的地方。你可以把問題縮成一句話，找一個願意聽、也真的知道情況的人核對。';
+    if (shelter) return '這一卦提醒你，手邊已有一些支撐。若覺得進退兩難，可以先找出哪些條件能保留，再決定你想調整哪一部分。';
+    return ready ? '這一卦可以先往前探一步，選一件容易調整的小事，看看實際會有什麼回應。'
+        : '這一卦的步調偏慢。先找出哪一件事讓你還放不下，等眼前的情況清楚一點，再走下一步。';
+}
+
+function questionReadingPages(question, category, center, tone) {
     const money = category === '財運' ? financeFocus(question) : null;
-    const scenario = money ? null : questionSituations.find(([pattern]) => pattern.test(question));
     const alternatives = questionAlternatives(question);
-    const timing = /何時|什麼時候|多久|現在就|本週|下週|月底|年底/u.test(question);
-    const firstMove = (money ? financeStarFocus : starQuestionLenses)[center.group];
-    const clauses = question.split(/[。！？!?；;，,]/u).map(clause => clause.trim()).filter(Boolean);
-    const focusClause = clauses.find(clause => /該|要不要|如何|怎麼|能不能|是否|想問/u.test(clause)) ?? clauses[0];
-    const focusChars = Array.from(focusClause || question);
-    const excerpt = focusChars.slice(0, 35).join('') + (focusChars.length > 35 ? '…' : '');
-    const scope = money?.title ?? scenario?.[1] ?? (alternatives.length ? '你正在比較的兩個選項' : excerpt);
-    const focus = money?.focus ?? scenario?.[2] ?? questionPrompts[category];
-    const approach = '中心' + star + '提示你' + firstMove + '。';
-    const forward = money?.action ?? scenario?.[3] ?? '選一個可以試做、能取得回饋的小動作。';
-    const consider = money?.reserve ?? scenario?.[4] ?? '先確認一項最可能改變你判斷的資訊。';
-    const leaning = red > black ? '本局紅棋較多，可先用低成本的行動確認。' : '本局黑棋較多，可先把條件整理清楚。';
-    const pages = [['回應你的問題', scope, focus, approach]];
-    if (alternatives.length) {
+    const scenario = !money && questionSituations.find(([pattern]) => pattern.test(question));
+    const general = personalPrompts[category] ?? personalPrompts['決策'];
+    const investing = money?.title === '投資與可用資金' && /進場|入場|買進|買入|何時買|現在買|買股票|適合.*(?:投資|股票)/u.test(question);
+    let subject = money?.title ?? (scenario ? scenario[1] : general[0]);
+    let focus = money?.focus ?? (scenario ? scenario[2] : general[1]);
+    let action = money ? (tone.ready ? money.action : money.reserve)
+        : scenario ? (tone.ready ? scenario[3] : scenario[4]) : general[2];
+    let check = tone.ready
+        ? '做完再看，你現在多知道了什麼？那個答案會讓你怎麼調整下一步？'
+        : '等這一點弄清楚，再問自己，原本最在意的條件有沒有改變。';
+
+    if (!money && !scenario && !alternatives.length && question) {
+        const clause = question.split(/[。！？!?；;，,]/u).find(part => part.trim())?.trim() || question;
+        const characters = Array.from(clause);
+        subject = characters.slice(0, 34).join('') + (characters.length > 34 ? '…' : '');
+    }
+    if (alternatives.length && !investing) {
         const [first, second] = alternatives;
-        pages.push(['比較你提出的選項', '', '「' + first + '」與「' + second + '」',
-            money ? '用同一個基準比較兩邊，先核對' + money.metric + '。' : '用同一項你最在意的條件比較兩邊，各寫下一個已知的優點與一個仍待確認的地方。']);
+        action = '把「' + first + '」和「' + second + '」放在一起看。' + action;
     }
-    if (timing) {
-        pages.push(['什麼時候再決定', '', '為你的決定設一個可檢查的條件和回看時間，例如取得答覆後再重新評估。', consider]);
+    if (investing) {
+        subject = '先看自己準備好了沒有';
+        focus = '你問的是進場時機。先想想這筆錢多久會用到，以及價格如果下跌，會不會打亂原本的生活安排。';
+        action = '寫下這筆錢原本要留到什麼時候用，再寫下價格下跌時你能承受多少損失。讓自己的盤算比市場的聲音更清楚。';
+        check = '等用錢時間和能承受的損失都清楚，再依資金計畫評估。股價漲跌有風險，卦象只能陪你整理考量。';
+    } else if (money) {
+        check = '下次回來看時，對照' + money.metric + '。你需要的是一個能核對的數字。';
+    } else if (/何時|什麼時候|多久|本週|下週|月底|年底/u.test(question)) {
+        check = '先選一個回看的日子。到時看看你等的答覆有沒有來，或眼前多了什麼可靠的消息。';
+    } else if (!scenario && !alternatives.length) {
+        check = '也可以先' + everydayBoardCues[center.group] + '，等有了實際訊息，再回來看這個問題。';
     }
-    pages.push(['你可以先做的一步', '', leaning, red > black ? forward : consider]);
-    return pages;
+
+    return [
+        ['這一卦怎麼看', subject, focus, blendedBoardVoice(tone, category)],
+        ['接下來怎麼做', '', action, check]
+    ];
 }
 
 function renderLocalOracle() {
@@ -2225,77 +2253,26 @@ function renderLocalOracle() {
     const category = five ? document.getElementById('queryCategory').value : '';
     const question = five ? document.getElementById('userQuestion').value.trim() : '';
     const center = placed[1];
-    const chess = (center.color === 'red' ? '紅' : '黑') + center.name;
-    const guide = five
-        ? (categoryGuidanceDB[category]?.[center.group] || '請順應中心主星特質，穩健踏實推進。')
-        : '主星是全盤的閱讀起點。先回想自己遇到變動時常用的做法，再沿著命盤對照不同人生階段的變化。';
-    const pieces = Object.values(placed);
-    const red = pieces.filter(piece => piece.color === 'red').length;
-    const black = pieces.length - red;
     const patterns = detectFivePatterns(placed);
-    const star = '主星【' + chess + '】';
+    // The life chart's cross is the starting point. Its remaining pieces show the stages.
+    const board = five ? placed : Object.fromEntries(fiveLayout.flatMap(row => row.nums).map(pos => [pos, placed[pos]]));
+    const tone = readBoardTone(board, patterns);
     const pages = [];
-    const money = five && category === '財運' ? financeFocus(question) : null;
-    if (five && question) {
-        const characters = Array.from(question);
-        for (let offset = 0; offset < characters.length; offset += 72) {
-            pages.push([offset ? '問題補充（續）' : '問題補充', '', characters.slice(offset, offset + 72).join('')]);
-        }
-        pages.push(...questionReadingPages(question, category, center, star, red, black));
-    } else if (five) {
-        pages.push(['所問之事', category, questionPrompts[category]]);
-    }
-    const primary = patterns[0]?.name || '四方平衡格';
-    pages.push([five ? '核心指引' : '本命總格', five ? star + '・' + primary : star,
-        money ? '這一局可從主星看出該先整理哪一部分。建議' + financeStarFocus[center.group] + '。' : guide,
-        money ? '針對你這次的問題，可先核對' + money.metric + '。' : starPrompts[center.group]]);
-
-    let balance;
-    let nextStep;
-    if (red === 0 || black === 0) {
-        balance = '棋色集中在同一邊，表示目前的感受或做法可能比較一致。你或許已經有偏好的方向，也可以留意還有哪些條件沒被考慮到。';
-        nextStep = '想像事情跟預期不同時，你願意先調整哪一步？預先想一個備案，會讓選擇更有餘裕。';
-    } else if (red === black) {
-        balance = '紅黑相當，像是眼前同時有值得前進的理由，也有讓你想再等一等的顧慮。兩邊的訊息都值得聽。';
-        nextStep = '分別寫下一個採取行動的理由和一個想保留的條件，看是否有一個小步驟能同時照顧兩者。';
-    } else if (red > black) {
-        balance = '紅棋偏多，卦象較偏向對外行動。若最近已經反覆想了很久，眼前可能有一件事適合先開口、先試做，或先確認對方的意願。';
-        nextStep = '挑一個成本不高、做完就能得到回饋的動作。回饋越具體，你越容易決定下一步要加快還是調整。';
-    } else {
-        balance = '黑棋偏多，卦象較偏向沉澱與整理。你可能已經察覺到哪裡不太對勁，只是還需要一點時間把感覺說清楚。';
-        nextStep = '先把已知和待確認的資訊列開。找出一個能查證的問題，等答案更清楚，再決定要在哪一步投入力氣。';
-    }
-    if (money) {
-        balance = red === 0 || black === 0
-            ? '棋色集中，先看收入是否只靠單一來源，或付款是否集中在同一時間。'
-            : red > black ? '紅棋較多，先看有哪些已具體的收款機會或可調整的支出。'
-                : '黑棋較多，先整理已確定的金額及尚未入帳的款項。';
-        nextStep = red > black ? money.action : money.reserve;
-    }
-    pages.push(['陰陽局勢', '紅棋 ' + red + ' 顆・黑棋 ' + black + ' 顆', balance, nextStep]);
-    const patternSection = five ? '特殊格局' : '總格結構';
-    if (patterns.length) {
-        for (const { name, hint } of patterns) {
-            if (money) {
-                pages.push(financePatternPage(name, money));
-                continue;
+    if (five) {
+        if (question) {
+            const characters = Array.from(question);
+            for (let offset = 0; offset < characters.length; offset += 72) {
+                pages.push([offset ? '問題補充（續）' : '問題補充', '', characters.slice(offset, offset + 72).join('')]);
             }
-            const reflection = patternPrompts[name] ||
-                '如果你發現自己反覆回到同一個煩惱，試著辨認最耗力的是哪個環節。暫停一件可以晚點再做的事，看看能否把心力放回真正重要的地方。';
-            pages.push([patternSection, name, hint, reflection]);
+        } else {
+            pages.push(['所問之事', category, questionPrompts[category]]);
         }
-    } else if (money) {
-        pages.push([patternSection, '以主星為主', money.focus, '可先核對' + money.metric + '。']);
+        pages.push(...questionReadingPages(question, category, center, tone));
     } else {
-        pages.push([patternSection, '以主星為主', five ? '棋子與中心主星之間沒有顯著的特殊格局。你可以從核心指引中，找出一句與自己近況最貼近的提示。'
-                 : '總格沒有顯著的特殊格局。可以從本命總格看主星特質，再對照各人生階段。',
-            '回想最近一件做得順利的事，看看當時用了哪些方法。從可重複的小做法開始，更容易看見自己能改變的地方。']);
+        pages.push(['本命總格', '', '找一件你最近常遇到的事，想想自己當時的第一個反應。這張命盤可以陪你對照，這種做法在哪些時候派得上用場。', starPrompts[center.group]]);
+        pages.push(['放回你的生活來看', '', blendedBoardVoice(tone, ''),
+            '挑一個你最有感的人生階段，把當時做過的一個選擇記下來。回頭看看它現在還適不適合你。']);
     }
-    pages.push(['進一步解卦', '對照你的實際處境',
-        five ? '若想進一步討論，可在送出前確認問題中的對象、時間或選項是否清楚。'
-             : '完整解卦可以分開看總格和各人生階段的棋子，再對照你現在的位置，說明同一項特質在不同階段可能如何表現。',
-        five ? '如果還想補充細節，可先從「命盤操作」修改問題，再點選「索取完整解卦」。'
-             : '點選「索取完整解卦」，可提交這張三十二子生命命盤。']);
     resultPages = pages;
     document.getElementById('completeMsg').dataset.category = five
         ? category + (manualFiveBoard ? '・手動排盤' : '・聖筊認證')
