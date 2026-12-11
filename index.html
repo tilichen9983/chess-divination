@@ -796,6 +796,25 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 #manualBoard.five-mode .board-row { padding-right: 0; }
 
+
+
+#scatterPool {background:radial-gradient(ellipse at 26% 16%,#37554b38,transparent 65%),linear-gradient(145deg,#12221E,#0B1512);border:2px solid #36453b;box-shadow:inset 0 3px 16px #0006}
+#scatterPool .scatter-piece {
+ --diameter:var(--pool-diameter,50px);
+ background:linear-gradient(to bottom,transparent 55%,#dfc09926 80%,#c4dcce50 99%),repeating-radial-gradient(ellipse at -40% 120%,transparent 0 4px,#44281742 5px,transparent 6px 10px),linear-gradient(153deg,#c69b70,#976747 40%,#805238 68%,#74513ae0 83%,#a8896e77);
+ border:1.5px solid #e4bb6e;box-shadow:inset 0 1px 3px #f5d6a2a8,inset 0 -2px 3px #efe7d23b,0 2px 0 #4e3825b8,0 4px 5px #0008;
+}
+#scatterPool .scatter-piece::before {inset:7%;border:1px solid #e3b867;box-shadow:0 0 0 1px #714d31,inset 0 1px 1px #f7d89885}
+#scatterPool .scatter-piece:focus-visible {outline:2px solid ivory;outline-offset:1px}
+#scatterPool .scatter-piece:hover {transform:scale(1.03)!important}
+
+#drawScreen.preparing {grid-template-rows:minmax(0,1fr)}
+#drawScreen.preparing > :not(#ritual){display:none}
+#ritual{overflow:auto;align-self:stretch;background:#faf6ec;border:1px solid #d7cbb5;border-radius:16px;padding:clamp(16px,4vw,36px);line-height:1.75}
+#ritual blockquote{margin:1em 0;padding-left:1em;border-left:2px solid #ac874d}
+#ritualTime{display:inline-grid;place-items:center;width:3em;height:3em;border-radius:50%;border:1px solid #ad8d56;color:#67492e;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 6px #bb9f6b22}}
+@media(prefers-reduced-motion:reduce){#ritualTime{animation:none}}
 </style>
 </head>
 <body>
@@ -853,8 +872,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         </div>
     </section>
     <section class="screen" data-screen="oracleChoice" hidden><div class="screen-body home-menu">
-<button class="mode-choice" onclick="beginOracle(false)"><strong>一般卜卦</strong><span>針對一件具體的事提問</span></button>
-<button class="mode-choice" onclick="beginOracle(true)"><strong>年運卜卦</strong><span>看一年的狀態、關係與付出收穫</span></button></div></section>
+<button class="mode-choice" onclick="beginOracle(false)"><strong>日常解惑</strong><span>針對眼前的選擇與困惑，尋求一份清晰指引，看見局勢的另一種可能。</span></button>
+<button class="mode-choice" onclick="beginOracle(true)"><strong>流年羅盤</strong><span>不為預測宿命，而是為接下來的一年，校準內心與行動的方向。</span></button></div></section>
 <section class="screen setup-screen" id="setupScreen" data-screen="setup" aria-labelledby="screenTitle" hidden>
         <form class="screen-body setup-form" onsubmit="event.preventDefault(); startDrawing()">
             <div class="setup-fields" id="annualFields" hidden><label for="annualYear">卜問年度</label><input id="annualYear" class="field" type="number" min="1900" max="2199"><label for="annualGender">性別（必填）</label><select class="field" id="annualGender"><option value="">請選擇</option><option>男性</option><option>女性</option></select></div><div class="setup-fields" id="questionFields">
@@ -891,6 +910,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             </div>
             <div class="drawn-preview" id="drawnPreview"></div>
         </div>
+        <section id="ritual" hidden aria-labelledby="ritualTitle"><span id="ritualTime"></span><h2 id="ritualTitle">選棋前，先靜心</h2><p id="ritualLead"></p><blockquote id="ritualPrayer"></blockquote><p id="ritualEnd"></p><button class="btn-primary" id="ritualReady" onclick="finishRitual()" disabled>已默念完畢，開始選棋</button></section>
         <div class="scatter-area" id="scatterPool" aria-label="棋池"></div>
         <div class="screen-actions">
             <button class="btn-secondary" id="shuffleBtn" type="button" onclick="shufflePool()"></button>
@@ -1047,7 +1067,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     <div class="modal-card">
         <h3 id="redrawTitle" tabindex="-1">請重新排盤</h3>
         <p id="redrawMessage">已保留本次問事資料，請重新選五顆棋。</p>
-        <button class="btn-primary" type="button" onclick="closeModal('redrawModal')">重新選棋</button>
+        <button class="btn-primary" type="button" onclick="closeModal('redrawModal');syncRitual(activeScreen)">重新選棋</button>
     </div>
 </div>
 
@@ -1271,6 +1291,39 @@ let activeScreen = 'home';
 let activeModal;
 let modalTrigger;
 let roundNumber = 0;
+let preparedRound = -1;
+let ritualDeadline = 0;
+let ritualClock;
+function needsRitual(){
+    return currentMode==='five' && !manualFiveBoard && currentIndex===0 && preparedRound!==roundNumber;
+}
+function syncRitual(screen){
+    clearInterval(ritualClock);
+    const pending=screen==='draw' && needsRitual();
+    const el=id=>document.getElementById(id);
+    el('drawScreen').classList.toggle('preparing',pending);
+    el('ritual').hidden=!pending;
+    ritualDeadline=0;
+    if(!pending)return;
+    el('ritualLead').textContent=annualMode?'請靜心深呼吸，雙手合十或輕觸螢幕，在心中默念：':'閉上眼睛深呼吸三次，在心裡默念你想釐清的問題：';
+    el('ritualPrayer').textContent=annualMode?'「我是【姓名】，出生於【出生年月日】，現居於【居住城市】。誠心祈請指點'+annualYear.value+'年的流年整體運勢、事業財運與感情健康吉凶。請賜予清晰指引。」':'「我是【姓名】，目前正思考關於..............。恭請指導靈透過接下來的卦象，為我呈現目前處境的關鍵盲點與未來方向。」';
+    el('ritualEnd').textContent=annualMode?'默念完畢後，請憑直覺依序點選棋子。':'準備好後，請跟隨第一直覺挑選棋子。';
+    ritualDeadline=performance.now()+8000;
+    function tick(){
+        const seconds=Math.max(0,Math.ceil((ritualDeadline-performance.now())/1000));
+        el('ritualTime').textContent=seconds?seconds+' 秒':'就緒';
+        el('ritualReady').disabled=seconds>0;
+        if(!seconds)clearInterval(ritualClock);
+    }
+    tick();
+    ritualClock=setInterval(tick,200);
+}
+function finishRitual(){
+    if(activeScreen!=='draw'||!needsRitual()||!ritualDeadline||performance.now()<ritualDeadline)return;
+    preparedRound=roundNumber;
+    syncRitual('draw');
+    document.querySelector('#scatterPool button:not(:disabled)')?.focus();
+}
 const screenHistory = [];
 
 
@@ -1455,6 +1508,7 @@ function showScreen(screen, remember = true) {
         else screenHistory.push(activeScreen);
     }
     activeScreen = screen;
+    syncRitual(screen);
     if (screen === 'home') updateHomeDates();
     if (screen === 'compass') updateCompass();
     if (screen === 'manual') openManualBoard();
@@ -1905,22 +1959,41 @@ function restartGame() {
     showScreen('setup', false);
 }
 
-function renderPool() {
-    const pool = document.getElementById('scatterPool');
-    pool.innerHTML = '';
-    
-    const positions = [];
-    for(let r=0; r<4; r++) {
-        for(let c=0; c<8; c++) {
-            positions.push({
-                x: (c+0.5)*(100/8) + (Math.random()-0.5)*2.2,
-                y: (r+0.5)*(100/4) + (Math.random()-0.5)*4.2,
-                rot: Math.random()*360
-            });
+function scatterLayout(w,h,n){
+    const diameter=Math.min(78,Math.sqrt(w*h/32)*.87,Math.min(w,h)*.4);
+    const margin=Math.min(Math.min(w,h)/2,diameter*.53+4);
+    const points=[];
+    for(let i=0;i<n;i++){
+        let best, clearance=-1;
+        for(let attempt=0;attempt<120;attempt++){
+            const x=margin+Math.random()*(w-2*margin);
+            const y=margin+Math.random()*(h-2*margin);
+            let nearest=Infinity;
+            for(const point of points) nearest=Math.min(nearest,(point.x-x)**2+(point.y-y)**2);
+            if(nearest>clearance){best={x,y};clearance=nearest;}
+            if(nearest>diameter*diameter*1.12)break;
         }
+        points.push(best);
     }
-    const shuffledPos = positions.sort(() => Math.random() - 0.5);
-    
+    return {diameter,points};
+}
+function positionPool(){
+    const pool=document.getElementById('scatterPool');
+    const buttons=Array.from(pool.querySelectorAll('.scatter-piece:not(.drawn)'));
+    if(!pool.clientWidth||!pool.clientHeight||!buttons.length)return;
+    const layout=scatterLayout(pool.clientWidth,pool.clientHeight,buttons.length);
+    pool.style.setProperty('--pool-diameter',layout.diameter+'px');
+    buttons.forEach((button,i)=>{
+        button.style.left=layout.points[i].x+'px';
+        button.style.top=layout.points[i].y+'px';
+        button.style.transform='rotate('+(Math.random()*22-11)+'deg)';
+    });
+}
+const scatterObserver=new ResizeObserver(positionPool);
+scatterObserver.observe(document.getElementById('scatterPool'));
+function renderPool() {
+    const pool=document.getElementById('scatterPool');
+    pool.replaceChildren();
     remaining.forEach((p, i) => {
         if(!p) return;
         const el = document.createElement('button');
@@ -1928,16 +2001,15 @@ function renderPool() {
         el.setAttribute('aria-label', `翻開第 ${i + 1} 號棋子`);
         el.className = 'scatter-piece';
         el.id = `piece-${i}`;
-        const pos = shuffledPos[i];
-        el.style.left = `${pos.x}%`;
-        el.style.top = `${pos.y}%`;
-        el.style.transform = `rotate(${pos.rot}deg)`;
+
         el.onclick = () => pickPiece(i, el);
         pool.appendChild(el);
     });
+    positionPool();
 }
 
 function shufflePool() {
+    if(needsRitual())return;
     if (currentIndex > 0 || shuffleLeft <= 0) return;
     shuffleLeft--;
     document.getElementById('shuffleBtn').textContent = shuffleLeft > 0 ? `✋ 洗牌 (剩 ${shuffleLeft} 次)` : `✋ 洗牌 (已用盡)`;
@@ -1976,6 +2048,7 @@ function updateStatusUI() {
 }
 
 function pickPiece(idx, el) {
+    if(needsRitual())return;
     if (currentIndex >= maxPieces) return;
     const p = remaining[idx];
     if (!p) return;
